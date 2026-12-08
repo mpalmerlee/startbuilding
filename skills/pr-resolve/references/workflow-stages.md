@@ -48,7 +48,8 @@ The Planner assigns a stable number to each comment or review thread, records it
 and quoted text; assigns a category and a recommendation (fix now, reply-only with no change, or no
 action needed, each with a one-line reason) to each numbered item; and produces one implementation
 plan covering only the items recommended "fix now", mapping every planned change back to the
-comment numbers it addresses and grouping changes the way they should later be committed.
+comment numbers it addresses and grouping changes the way they should later be committed. Each
+group lists its paths, and each path belongs to exactly one group; one group is valid.
 
 Persist the exact result to the next plan artifact, set `currentPlan`, clear `planApproval`, set
 stage `plan_review`, and stop. Tell the user the artifact path and ask for approval or revisions.
@@ -80,12 +81,16 @@ stage `delivery`.
 
 ## Delivery
 
-Invoke the native Committer with the approved plan, the implementation report, and the full comment
-catalog. The Committer stages and commits each planned group separately, pushes once after all
-commits land, and replies to each catalogued comment: no reply for "no action needed" items, a reply
-naming the commit that addressed a "fix now" item, or a reply carrying the plan's recorded reasoning
-for a "reply-only, no change" decision. Review-thread comments get a threaded reply; plain
-conversation comments get a new comment that references the original.
+Invoke the native Committer with the approved plan, the implementation report, the full comment
+catalog, and the comment numbers already recorded in `repliedCommentNumbers`. The Committer
+requires an empty index, makes one commit per planned group (merging groups that share a path,
+since it stages whole files only), pushes once after all commits land, and replies to each
+catalogued comment: no reply for "no action needed" items, a reply naming the commit that
+addressed a "fix now" item, or a reply carrying the plan's recorded reasoning for a "reply-only,
+no change" decision. Review-thread comments get a threaded reply; plain conversation comments get
+a new comment that references the original.
 
-Persist the exact result to `delivery.md`, record which comment numbers were replied to, and set
-stage `delivered` or `delivery_blocked`.
+Persist the exact result to `delivery.md` (or the next suffixed `delivery-2.md` on a repeated
+attempt). The Committer never edits workflow artifacts: the Coordinator adds every comment number
+in the result's `## Replies` section to `repliedCommentNumbers`, whether delivery finished or
+stopped partway, then sets stage `delivered` or `delivery_blocked`.

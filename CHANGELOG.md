@@ -14,10 +14,17 @@ All notable changes to StartBuilding are documented in this file.
 - `pr-review` and `pr-resolve` stop with a blocker, without writing a partial snapshot, when the
   fetched diff or comments appear to contain a secret value. `repo-pr-status` replaces such a body
   with an explicit omission marker and names the affected pull request in the report.
+- The `pr-resolve` Committer no longer refuses a plan with one commit group. When two planned groups
+  change the same file, it commits them together and reports the merge instead of attempting
+  partial staging and stopping. The Planner now assigns each path to exactly one group.
+- The `pr-resolve` Committer requires an empty index before staging and returns the posted reply
+  IDs even when delivery stops partway; the Coordinator records them, so the Committer never edits
+  workflow state and a resumed delivery does not repeat replies.
 
 ### Changed
 
-- Added release test rows for local run-artifact creation and secret-bearing snapshots.
+- Added release test rows for local run-artifact creation, secret-bearing snapshots, and
+  `pr-resolve` delivery with one group, shared files, a pre-staged index, and partial replies.
 
 ## 0.6.2 - 2026-11-02
 

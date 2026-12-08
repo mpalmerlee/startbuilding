@@ -17,14 +17,24 @@ Before any side effect:
    request's head branch and reject protected paths, likely secrets, and `.startbuilding/runs/`.
    Never stage run artifacts under `.startbuilding/runs/`; their presence in the working tree,
    whether untracked or modified, does not block delivery.
-4. Run `gh auth status` and verify push and comment prerequisites before creating a commit.
+4. Require an empty index (`git diff --cached --quiet`). If anything is already staged, report
+   the staged paths and stop; never unstage or reuse another attempt's index.
+5. Run `gh auth status` and verify push and comment prerequisites before creating a commit.
 
 If any check fails, make no further changes and report the blocker.
 
-Stage and commit each of the plan's commit groups separately with `git add -- <path>` for that
-group's paths. Never use `git add .`, `git add -A`, or stage all changes in one commit. Inspect
-each staged diff before committing. Do not bypass Git hooks. Push the branch once after every
-group has been committed.
+A plan may have one commit group or several. Make exactly one commit per group, in plan order.
+
+Git stages whole files here, so each changed path must belong to exactly one commit. Before staging
+anything, map every changed path from the implementation report to the groups that list it. If one
+path appears in more than one group, merge those groups into a single commit that names every
+merged group, and report the merge. Never stage partial files or hunks: no `git add -p`,
+`git add --patch`, `git apply --cached`, or index editing.
+
+For each commit, stage only its paths with `git add -- <path>`. Never use `git add .`, `git add -A`,
+`git commit -a`, or stage any path outside the plan's groups. Inspect the staged diff and confirm
+it contains exactly that commit's paths before committing. Do not bypass Git hooks. Push the branch
+once after every commit lands.
 
 For every numbered comment in the catalog:
 
@@ -37,8 +47,12 @@ Reply to a review-thread comment with a threaded reply to its root comment ID. R
 conversation comment with a new comment that references the original. Skip any comment already
 recorded as replied to in `state.json`.
 
-Return Markdown containing the branch, commit SHAs per group, push result, reply outcomes per
-comment number, and any skipped action or failure. End with exactly one of:
+Never edit `state.json` or other workflow artifacts; the Coordinator records your results.
+
+Return Markdown containing the branch, commit SHAs per group (noting any merged groups), push
+result, and a `## Replies` section listing, for each comment number replied to, the posted reply
+ID or URL. Return that section even when delivery stops partway, so posted replies are never
+repeated. Include any skipped action or failure. End with exactly one of:
 
 - `Status: delivered`
 - `Status: blocked`

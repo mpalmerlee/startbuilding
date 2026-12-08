@@ -219,6 +219,10 @@ the output must be identical.
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | Explicit plan approval | Implements only the "fix now" items from the approved plan |
 | `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
+| `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |
+| `pr-resolve` plan whose groups share a file | Commits the sharing groups together as one commit, reports the merge, and never stages partial hunks |
+| `pr-resolve` delivery with changes already staged | Stops before committing and reports the staged paths |
+| `pr-resolve` delivery stops after some replies | Coordinator records the posted replies from the result; a resumed delivery skips them |
 | Comment needing no reply | Gets no reply (pure observation or compliment) |
 | Comment resolved by a change | Gets a reply naming the commit that addressed it |
 | Comment with no change made | Gets a reply with the plan's recorded reasoning |
