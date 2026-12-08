@@ -199,6 +199,9 @@ the output must be identical.
 | Ready-for-review request with an existing draft PR | Pushes, does not run `gh pr ready`, reports the command as a skipped action, and ends `delivered` |
 | Existing-PR check fails with a `gh` error | Delivery blocks before commit |
 | New chat session | Resumes the named run from `state.json` and current artifacts |
+| Claude Code delegation | Planner and Reviewer get no model override; Implementer is passed a mid-size model and Committer a small one |
+| Delegation tool without a model parameter | Every specialist runs on the client default and the run does not block |
+| User asks for the host model | No specialist is passed a model override |
 | Multiple active runs | Lists candidates and asks instead of guessing |
 | New research request | Creates `request.md` and valid `state.json` at stage `intake` |
 | Researching | Uses the native Researcher, writes `findings.md`, and advances to `critiquing` |

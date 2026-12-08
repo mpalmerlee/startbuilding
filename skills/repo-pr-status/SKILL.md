@@ -41,13 +41,33 @@ Match the whole name, never a part of it. Never substitute a generic agent or a 
 named agent, including a built-in agent such as `research`, `plan`, or `code-review`, or a
 specialist of another StartBuilding skill.
 
-| Role | Agent name |
-| --- | --- |
-| Analyst | `startbuilding-repo-pr-status-analyst` |
+| Role | Agent name | Model tier |
+| --- | --- | --- |
+| Analyst | `startbuilding-repo-pr-status-analyst` | `standard` |
 
 The parent context owns orchestration, read-only `gh` collection, and workflow artifacts. Persist
 the Analyst's returned report exactly before changing `state.json`. The parent must not classify
 pull requests itself when the Analyst is available.
+
+## Model selection
+
+Specialists pin no model, because each client names models differently. Pick one each time you
+delegate, from the role's tier in the table above:
+
+- `host`: pass no model override, so the specialist runs on the session's own model.
+- `standard`: a mid-size general model, such as Sonnet in Claude Code.
+- `light`: the smallest capable model, such as Haiku in Claude Code.
+
+When choosing:
+
+- Pass a model only when your delegation tool accepts a model parameter, and only a value that
+  tool lists. Otherwise pass none; a missing model option never blocks the run.
+- Never pick a model more capable than the session's own. If you cannot tell how the listed
+  models rank, or none fits the tier, use `host`.
+- Use `host` for every specialist when the user asks for it in this run.
+- If a specialist on a smaller tier returns a result without its required ending or sections,
+  and that specialist cannot edit files, push, or post, run it again once on `host`. Otherwise
+  handle the result as the workflow stages define.
 
 ## Non-negotiable rules
 

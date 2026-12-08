@@ -23,8 +23,14 @@ All notable changes to StartBuilding are documented in this file.
 
 ### Changed
 
+- Each skill assigns its specialists a model tier: `host` for planning, review, and critique;
+  `standard` for implementation, evidence gathering, and classification; `light` for mechanical
+  delivery. The Coordinator passes a matching smaller model when its delegation tool accepts one,
+  never a model more capable than the session's own, and otherwise leaves the client default.
+  Agent files still pin no model, so the same files work in every client.
 - Added release test rows for local run-artifact creation, secret-bearing snapshots, and
-  `pr-resolve` delivery with one group, shared files, a pre-staged index, and partial replies.
+  `pr-resolve` delivery with one group, shared files, a pre-staged index, and partial replies,
+  and for model-tier selection.
 
 ## 0.6.2 - 2026-11-02
 

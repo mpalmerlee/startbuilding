@@ -57,6 +57,12 @@ the scoped form when the delegation tool lists it; otherwise, only when the tool
 Coordinator's `agents:` list names both forms of only its own specialists, so whichever form a host
 matches, the Coordinator reaches only its own graph.
 
+Agent files set no `model:` key, because Claude Code takes aliases such as `sonnet` while Copilot
+takes its own model names, and one shared file cannot name both. Each skill instead gives every
+specialist a model tier (`host`, `standard`, or `light`), and the Coordinator chooses a model at
+delegation time from the values its delegation tool lists. Where the tool has no model parameter,
+specialists inherit the client's default, as before.
+
 ## Research components
 
 The `research` skill is a second, independent graph. It runs in the parent context, owns its own
