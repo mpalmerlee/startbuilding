@@ -59,6 +59,8 @@ when the matching agent is available.
   source.
 - Record plan approval against the current plan artifact. A revised plan requires fresh approval.
 - Preserve unrelated user changes and exclude them from delivery.
-- Never persist or stage credentials, tokens, environment files, secret values, or run artifacts.
+- Write the run artifacts that the artifact contract requires, and only under
+  `.startbuilding/runs/<work-id>/`. They are local working state: never stage, commit, or push them.
+- Never persist or stage credentials, tokens, environment-file contents, or secret values.
 - If native tool restrictions, required artifacts, or delivery prerequisites are unavailable, stop
   with a concrete blocker instead of weakening the workflow.

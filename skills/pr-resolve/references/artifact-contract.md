@@ -85,3 +85,7 @@ next transition.
 Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
+
+If the fetched diff or comment snapshot appears to contain a credential, token, or other secret
+value, do not write that snapshot and do not substitute a redacted or partial one. Stop with a
+blocker that names the file and line or the comment where it appears, never the value itself.

@@ -2,6 +2,23 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.6.3 - 2026-12-07
+
+### Fixed
+
+- Every skill now separates two rules that one sentence had combined: it writes its required run
+  artifacts locally under `.startbuilding/runs/<work-id>/` and never stages, commits, or pushes
+  them; it never persists or stages credentials, tokens, environment-file contents, or secret
+  values. The combined sentence also forbade persisting run artifacts, which stopped a Copilot
+  `pr-review` run before intake.
+- `pr-review` and `pr-resolve` stop with a blocker, without writing a partial snapshot, when the
+  fetched diff or comments appear to contain a secret value. `repo-pr-status` replaces such a body
+  with an explicit omission marker and names the affected pull request in the report.
+
+### Changed
+
+- Added release test rows for local run-artifact creation and secret-bearing snapshots.
+
 ## 0.6.2 - 2026-11-02
 
 ### Fixed

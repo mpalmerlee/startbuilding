@@ -59,6 +59,8 @@ when the matching agent is available.
 - The Research Coordinator is the only role that ever writes `.startbuilding/runs/` artifacts for a
   research run.
 - Preserve unrelated user changes and exclude them from the research run.
-- Never persist or stage credentials, tokens, environment files, secret values, or run artifacts.
+- Write the run artifacts that the artifact contract requires, and only under
+  `.startbuilding/runs/<work-id>/`. They are local working state: never stage, commit, or push them.
+- Never persist or stage credentials, tokens, environment-file contents, or secret values.
 - If native tool restrictions or required artifacts are unavailable, stop with a concrete blocker
   instead of weakening the workflow.
