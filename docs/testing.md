@@ -220,6 +220,7 @@ the output must be identical.
 | New `pr-review` or `pr-resolve` request after a completed run on the same PR | Starts a new run under the next free suffixed work ID, such as `pr-42-resolve-2`, without touching the earlier run |
 | Comment catalog | Numbers every review-thread and issue comment and assigns each a recommendation |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
+| Implementer report ends with any line other than `Status: ready for delivery` or `Status: blocked`, or with none | `deliver` and `pr-resolve` stop at `implementation_blocked` and report a malformed result; no Reviewer or Committer runs |
 | Explicit plan approval | Implements only the "fix now" items from the approved plan |
 | `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
 | `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |

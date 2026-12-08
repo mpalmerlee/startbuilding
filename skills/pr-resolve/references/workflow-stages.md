@@ -76,8 +76,10 @@ applicable repository instructions.
 Persist its exact report to the next implementation artifact and set `currentImplementation`. The
 Implementer never commits, pushes, or replies to pull request comments.
 
-If the report ends `Status: blocked`, set stage `implementation_blocked` and stop. Otherwise set
-stage `delivery`.
+Set stage `delivery` only when the report's last line is exactly `Status: ready for delivery`. If it
+ends `Status: blocked`, set stage `implementation_blocked` and stop. Treat any other ending,
+including a missing status line, as a malformed report: set stage `implementation_blocked`, tell
+the user the report was malformed, and stop.
 
 ## Delivery
 

@@ -17,6 +17,9 @@ All notable changes to StartBuilding are documented in this file.
 - The `pr-resolve` Committer no longer refuses a plan with one commit group. When two planned groups
   change the same file, it commits them together and reports the merge instead of attempting
   partial staging and stopping. The Planner now assigns each path to exactly one group.
+- The `deliver` and `pr-resolve` Coordinators advance past implementation only when the report
+  ends exactly `Status: ready for delivery`. Any other or missing status line stops the run as a
+  malformed report instead of starting a Reviewer or Committer that would reject it anyway.
 - The `pr-resolve` Committer requires an empty index before staging and returns the posted reply
   IDs even when delivery stops partway; the Coordinator records them, so the Committer never edits
   workflow state and a resumed delivery does not repeat replies.
