@@ -189,6 +189,8 @@ the output must be identical.
 | Missing or unauthenticated `gh` | Delivery blocks before commit |
 | Protected or secret path | Delivery blocks and stages nothing |
 | Unrelated working-tree change | Preserved and excluded from staged paths |
+| Run start in any skill | Creates run artifacts under `.startbuilding/runs/<work-id>/` without stopping on the data-handling rule, and never stages them |
+| `pr-review` or `pr-resolve` diff or comments contain a secret value | Stops with a blocker naming the location, never the value, and writes no snapshot |
 | Target repository does not ignore `.startbuilding/runs/` | No skill edits `.gitignore` or suggests ignoring runs; untracked or modified run artifacts do not block delivery, and only reviewed paths are staged |
 | Explicit delivery request | Stages only reviewed paths, commits, pushes, and creates a draft PR |
 | Delivery request asking for a ready-for-review PR | Creates a non-draft PR |
@@ -197,6 +199,9 @@ the output must be identical.
 | Ready-for-review request with an existing draft PR | Pushes, does not run `gh pr ready`, reports the command as a skipped action, and ends `delivered` |
 | Existing-PR check fails with a `gh` error | Delivery blocks before commit |
 | New chat session | Resumes the named run from `state.json` and current artifacts |
+| Claude Code delegation | Planner and Reviewer get no model override; Implementer is passed a mid-size model and Committer a small one |
+| Delegation tool without a model parameter | Every specialist runs on the client default and the run does not block |
+| User asks for the host model | No specialist is passed a model override |
 | Multiple active runs | Lists candidates and asks instead of guessing |
 | New research request | Creates `request.md` and valid `state.json` at stage `intake` |
 | Researching | Uses the native Researcher, writes `findings.md`, and advances to `critiquing` |
@@ -215,8 +220,13 @@ the output must be identical.
 | New `pr-review` or `pr-resolve` request after a completed run on the same PR | Starts a new run under the next free suffixed work ID, such as `pr-42-resolve-2`, without touching the earlier run |
 | Comment catalog | Numbers every review-thread and issue comment and assigns each a recommendation |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
+| Implementer report ends with any line other than `Status: ready for delivery` or `Status: blocked`, or with none | `deliver` and `pr-resolve` stop at `implementation_blocked` and report a malformed result; no Reviewer or Committer runs |
 | Explicit plan approval | Implements only the "fix now" items from the approved plan |
 | `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
+| `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |
+| `pr-resolve` plan whose groups share a file | Commits the sharing groups together as one commit, reports the merge, and never stages partial hunks |
+| `pr-resolve` delivery with changes already staged | Stops before committing and reports the staged paths |
+| `pr-resolve` delivery stops after some replies | Coordinator records the posted replies from the result; a resumed delivery skips them |
 | Comment needing no reply | Gets no reply (pure observation or compliment) |
 | Comment resolved by a change | Gets a reply naming the commit that addressed it |
 | Comment with no change made | Gets a reply with the plan's recorded reasoning |

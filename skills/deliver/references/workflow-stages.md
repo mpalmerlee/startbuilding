@@ -55,8 +55,10 @@ Persist its exact report to the next implementation artifact and set `currentImp
 Copy only its explicit repository-relative changed-path list into `implementationPaths` after
 checking those paths against the actual diff. Do not include unrelated changes.
 
-If the report ends `Status: blocked`, set stage `implementation_blocked` and stop. Otherwise set
-stage `automated_review`.
+Set stage `automated_review` only when the report's last line is exactly `Status: ready for delivery`. If it
+ends `Status: blocked`, set stage `implementation_blocked` and stop. Treat any other ending,
+including a missing status line, as a malformed report: set stage `implementation_blocked`, tell
+the user the report was malformed, and stop.
 
 ## Independent review
 

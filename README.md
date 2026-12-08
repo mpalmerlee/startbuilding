@@ -232,6 +232,14 @@ delivery confirmation is not stored as a formal approval. Run artifacts are tran
 Whether to ignore `.startbuilding/runs/` or commit it as workflow evidence is your choice;
 StartBuilding never stages run artifacts during delivery.
 
+Specialists run on the model your client chooses unless the Coordinator picks a smaller one.
+Each skill assigns every specialist a tier: `host` keeps the session's model for planning, review,
+and critique; `standard` and `light` ask for a mid-size or the smallest capable model for
+implementation, evidence gathering, classification, and mechanical delivery. The Coordinator
+passes a model only when its delegation tool accepts one and lists a fitting model, never picks
+one more capable than the session's own, and otherwise leaves the client's default in place. Ask
+for the host model in a run to keep every specialist on it.
+
 StartBuilding follows the target repository's instructions. An optional
 `.startbuilding/project.json` can define validation commands, protected paths, and the branch
 prefix, but no initialization step is required.

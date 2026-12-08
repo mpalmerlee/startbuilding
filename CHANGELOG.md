@@ -2,6 +2,39 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.6.3 - 2026-12-07
+
+### Fixed
+
+- Every skill now separates two rules that one sentence had combined: it writes its required run
+  artifacts locally under `.startbuilding/runs/<work-id>/` and never stages, commits, or pushes
+  them; it never persists or stages credentials, tokens, environment-file contents, or secret
+  values. The combined sentence also forbade persisting run artifacts, which stopped a Copilot
+  `pr-review` run before intake.
+- `pr-review` and `pr-resolve` stop with a blocker, without writing a partial snapshot, when the
+  fetched diff or comments appear to contain a secret value. `repo-pr-status` replaces such a body
+  with an explicit omission marker and names the affected pull request in the report.
+- The `pr-resolve` Committer no longer refuses a plan with one commit group. When two planned groups
+  change the same file, it commits them together and reports the merge instead of attempting
+  partial staging and stopping. The Planner now assigns each path to exactly one group.
+- The `deliver` and `pr-resolve` Coordinators advance past implementation only when the report
+  ends exactly `Status: ready for delivery`. Any other or missing status line stops the run as a
+  malformed report instead of starting a Reviewer or Committer that would reject it anyway.
+- The `pr-resolve` Committer requires an empty index before staging and returns the posted reply
+  IDs even when delivery stops partway; the Coordinator records them, so the Committer never edits
+  workflow state and a resumed delivery does not repeat replies.
+
+### Changed
+
+- Each skill assigns its specialists a model tier: `host` for planning, review, and critique;
+  `standard` for implementation, evidence gathering, and classification; `light` for mechanical
+  delivery. The Coordinator passes a matching smaller model when its delegation tool accepts one,
+  never a model more capable than the session's own, and otherwise leaves the client default.
+  Agent files still pin no model, so the same files work in every client.
+- Added release test rows for local run-artifact creation, secret-bearing snapshots, and
+  `pr-resolve` delivery with one group, shared files, a pre-staged index, and partial replies,
+  and for model-tier selection.
+
 ## 0.6.2 - 2026-11-02
 
 ### Fixed

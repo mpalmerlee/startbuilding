@@ -33,7 +33,9 @@ Return Markdown with exactly these sections:
    text, category, and recommendation with reasoning.
 3. `## Implementation plan` covering only "fix now" items, with `## Goal`, `## Assumptions`,
    `## Implementation`, and `## Risks` subsections, each implementation step naming the comment
-   numbers it addresses and its commit group.
+   numbers it addresses and its commit group. List each group's repository-relative paths. Every
+   path belongs to exactly one group: when two fixes touch the same file, put them in the same
+   group. One group is valid.
 4. `## Verification`
 
 End with exactly:

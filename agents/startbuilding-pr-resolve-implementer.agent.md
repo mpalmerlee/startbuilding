@@ -29,7 +29,8 @@ Return Markdown with these sections:
 
 - `# Implementation`
 - `## Changed paths` containing one repository-relative path per bullet, grouped to match the
-  plan's commit groups, and no unrelated paths
+  plan's commit groups, each path listed under exactly one group, and no unrelated paths. If a
+  path serves more than one group, list it under the first and name the other groups beside it
 - `## Summary`
 - `## Validation` listing commands and outcomes
 - `## Unresolved issues`
