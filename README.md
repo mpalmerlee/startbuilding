@@ -313,6 +313,10 @@ claude plugin uninstall startbuilding@startbuilding
 
 ## Use
 
+Every StartBuilding skill runs only when you invoke its slash command. The skills set
+`disable-model-invocation: true`, so the agent does not start a workflow on its own in response to
+an ordinary question.
+
 Open a supported coding-agent chat in the repository you want to change and invoke the delivery
 skill with a focused work request:
 

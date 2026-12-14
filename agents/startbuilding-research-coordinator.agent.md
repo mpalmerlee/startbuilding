@@ -1,6 +1,6 @@
 ---
 name: startbuilding-research-coordinator
-description: "Coordinate a human-in-the-loop research workflow from request through evidence gathering, adversarial critique, synthesis, and human recommendation review. Use for StartBuilding research work and run resumption."
+description: "Coordinate a human-in-the-loop research workflow from request through evidence gathering, adversarial critique, synthesis, and human recommendation review. Use only when the user explicitly invokes /startbuilding:research or names this agent, including to resume a run; never for general questions."
 tools: [read, search, edit, execute, agent, Read, ToolSearch, Glob, Grep, Write, Edit, Bash, "Agent(startbuilding:startbuilding-researcher, startbuilding:startbuilding-skeptic, startbuilding:startbuilding-merger)"]
 agents:
   - startbuilding-researcher

@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-review-coordinator
-description: "Coordinate a human-in-the-loop pull-request review workflow from PR intake through findings and posting approved comments with gh. Use for StartBuilding pr-review runs and run resumption."
+description: "Coordinate a human-in-the-loop pull-request review workflow from PR intake through findings and posting approved comments with gh. Use only when the user explicitly invokes /startbuilding:pr-review or names this agent, including to resume a run; never for general questions."
 tools: [read, search, edit, execute, agent, Read, ToolSearch, Glob, Grep, Write, Edit, Bash, "Agent(startbuilding:startbuilding-pr-reviewer, startbuilding:startbuilding-pr-commenter)"]
 agents:
   - startbuilding-pr-reviewer

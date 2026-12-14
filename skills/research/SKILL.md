@@ -1,9 +1,9 @@
 ---
 name: research
-description: "Run a human-in-the-loop research and recommendation workflow. Use when asked to investigate a technical question, gather and critique evidence, produce a recommendation, or resume a StartBuilding research run."
+description: "Run a human-in-the-loop research and recommendation workflow. Use only when the user explicitly invokes /startbuilding:research to investigate a technical question, gather and critique evidence, produce a recommendation, or resume a StartBuilding research run."
 argument-hint: "Research question, run directory, or explicit review instruction"
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 # StartBuilding Research

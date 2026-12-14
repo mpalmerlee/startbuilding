@@ -1,9 +1,9 @@
 ---
 name: pr-review
-description: "Review the open pull request for the current branch like a principal engineer, skip issues already flagged on the PR, and post approved findings as PR comments after explicit human approval."
+description: "Review the open pull request for the current branch like a principal engineer, skip issues already flagged on the PR, and post approved findings as PR comments after explicit human approval. Run only when the user explicitly invokes /startbuilding:pr-review."
 argument-hint: "Optional run directory or explicit findings-approval instruction; defaults to the pull request for the current branch"
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 # StartBuilding PR Review

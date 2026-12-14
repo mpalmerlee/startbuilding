@@ -2,6 +2,18 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.7.0 - 2026-12-14
+
+### Changed
+
+- Every skill sets `disable-model-invocation: true`, so `deliver`, `research`, `pr-review`,
+  `pr-resolve`, and `repo-pr-status` run only from their `/startbuilding:<skill>` command and no
+  longer start on their own in response to an ordinary question.
+- Skill and Coordinator descriptions now say to use them only on explicit invocation, as a
+  fallback for clients that do not enforce the frontmatter flag.
+- `scripts/validate.py` fails if a skill re-enables model invocation or its description stops
+  naming its slash command.
+
 ## 0.6.3 - 2026-12-07
 
 ### Fixed

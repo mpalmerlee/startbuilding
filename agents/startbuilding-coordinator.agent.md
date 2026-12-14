@@ -1,6 +1,6 @@
 ---
 name: startbuilding-coordinator
-description: "Coordinate a human-in-the-loop delivery workflow from request through planning, implementation, independent review, and pull-request creation. Use for StartBuilding work and run resumption."
+description: "Coordinate a human-in-the-loop delivery workflow from request through planning, implementation, independent review, and pull-request creation. Use only when the user explicitly invokes /startbuilding:deliver or names this agent, including to resume a run; never for general questions."
 tools: [read, search, edit, execute, agent, Read, ToolSearch, Glob, Grep, Write, Edit, Bash, "Agent(startbuilding:startbuilding-planner, startbuilding:startbuilding-implementer, startbuilding:startbuilding-reviewer, startbuilding:startbuilding-committer)"]
 agents:
   - startbuilding-planner
