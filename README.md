@@ -313,9 +313,11 @@ claude plugin uninstall startbuilding@startbuilding
 
 ## Use
 
-Every StartBuilding skill runs only when you invoke its slash command. The skills set
-`disable-model-invocation: true`, so the agent does not start a workflow on its own in response to
-an ordinary question.
+StartBuilding skills are meant to run only from their `/startbuilding:<skill>` slash command. Each
+skill sets `disable-model-invocation: true`, which Claude Code and VS Code document as preventing
+the agent from loading the skill on its own. In other clients, including Copilot CLI, the skill
+descriptions also tell the agent to use a skill only on explicit invocation. Coordinator agents
+have no such frontmatter flag, so their descriptions only discourage automatic use.
 
 Open a supported coding-agent chat in the repository you want to change and invoke the delivery
 skill with a focused work request:
@@ -325,7 +327,8 @@ skill with a focused work request:
 ```
 
 StartBuilding creates the run artifacts, delegates planning, and stops with the plan ready for your
-review. Continue in the same conversation with explicit approval or requested revisions.
+review. Continue in the same conversation with explicit approval or requested revisions. If the
+agent does not continue the run, re-invoke the slash command with the run directory, as shown below.
 
 To resume in a later session, name the run directory and the action you want taken:
 
