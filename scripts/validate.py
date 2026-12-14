@@ -61,6 +61,7 @@ NAMING_RULE_MARKERS = (
     "Stop with a concrete blocker that lists the agent names you found.",
     "Never substitute a generic agent or a differently named agent",
 )
+INVOCATION_PHRASE = "Use only when the user explicitly invokes /startbuilding:{skill}"
 STALE_NAMING_TABLE = "| VS Code and Copilot | Claude Code |"
 
 GRAPHS = {
@@ -255,8 +256,9 @@ class Validation:
                 self.fail(f"Skill {skill_name} must be user-invocable")
             if fields.get("disable-model-invocation") != "true":
                 self.fail(f"Skill {skill_name} must disable model invocation")
-            if f"/startbuilding:{skill_name}" not in fields.get("description", ""):
-                self.fail(f"Skill {skill_name} description must name /startbuilding:{skill_name}")
+            phrase = INVOCATION_PHRASE.format(skill=skill_name)
+            if phrase not in fields.get("description", ""):
+                self.fail(f"Skill {skill_name} description must say: {phrase}")
             for marker in spec["markers"]:
                 if marker not in body:
                     self.fail(f"Skill {skill_name} is missing contract marker: {marker}")
@@ -301,7 +303,7 @@ class Validation:
         if len(agent_files) != expected_total:
             self.fail(f"Expected exactly {expected_total} shared agents, matching the known graphs")
 
-        for graph in GRAPHS.values():
+        for skill_name, graph in GRAPHS.items():
             roles = graph["roles"]
             coordinator_role = roles[0]
             agent_names = {role: f"startbuilding-{role}" for role in roles}
@@ -315,7 +317,12 @@ class Validation:
                 if agent_fields.get("tools") != graph["tools"][role]:
                     self.fail(f"Invalid shared tools for {role}")
 
-                if role != coordinator_role:
+                if role == coordinator_role:
+                    # Coordinators have no frontmatter flag, so the description is the only guard.
+                    phrase = INVOCATION_PHRASE.format(skill=skill_name)
+                    if phrase not in agent_fields.get("description", ""):
+                        self.fail(f"Shared {coordinator_role} description must say: {phrase}")
+                else:
                     if agent_fields.get("agents") != "[]":
                         self.fail(f"Shared {role} must prevent subagent use")
                     if agent_fields.get("user-invocable") != "false":
