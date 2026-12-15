@@ -1,6 +1,6 @@
 ---
 name: startbuilding-repo-pr-status-coordinator
-description: "Coordinate a read-only status report of every open pull request in a repository, from data collection with gh through classification into statuses with reason tags. Use for StartBuilding repo-pr-status runs and reclassification."
+description: "Coordinate a read-only status report of every open pull request in a repository, from data collection with gh through classification into statuses with reason tags. Use only when the user explicitly invokes /startbuilding:repo-pr-status or names this agent, including to resume or reclassify a run; never for general questions."
 tools: [read, search, edit, execute, agent, Read, ToolSearch, Glob, Grep, Write, Edit, Bash, "Agent(startbuilding:startbuilding-repo-pr-status-analyst)"]
 agents:
   - startbuilding-repo-pr-status-analyst

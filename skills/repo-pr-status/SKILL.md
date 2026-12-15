@@ -1,9 +1,9 @@
 ---
 name: repo-pr-status
-description: "Produce a read-only status report of every open pull request in a repository, sorting each into one status with reason tags and a next action, such as waiting on the author, needs review, ready to merge, stale, or possibly obsolete."
+description: "Produce a read-only status report of every open pull request in a repository, sorting each into one status with reason tags and a next action, such as waiting on the author, needs review, ready to merge, stale, or possibly obsolete. Use only when the user explicitly invokes /startbuilding:repo-pr-status."
 argument-hint: "Optional threshold overrides, target owner/name, or run directory to reclassify; defaults to the current repository"
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 # StartBuilding Repo PR Status

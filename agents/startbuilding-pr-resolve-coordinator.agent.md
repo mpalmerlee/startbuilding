@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-resolve-coordinator
-description: "Coordinate a human-in-the-loop pull-request feedback resolution workflow from comment cataloging through planning, implementation, and delivery with replies. Use for StartBuilding pr-resolve runs and run resumption."
+description: "Coordinate a human-in-the-loop pull-request feedback resolution workflow from comment cataloging through planning, implementation, and delivery with replies. Use only when the user explicitly invokes /startbuilding:pr-resolve or names this agent, including to resume a run; never for general questions."
 tools: [read, search, edit, execute, agent, Read, ToolSearch, Glob, Grep, Write, Edit, Bash, "Agent(startbuilding:startbuilding-pr-resolve-planner, startbuilding:startbuilding-pr-resolve-implementer, startbuilding:startbuilding-pr-resolve-committer)"]
 agents:
   - startbuilding-pr-resolve-planner

@@ -1,9 +1,9 @@
 ---
 name: pr-resolve
-description: "Catalog and resolve pull request feedback for the current branch: number every comment, plan the fixes, implement them once approved, and reply to each comment appropriately. Use when asked to address PR review feedback or resume a StartBuilding pr-resolve run."
+description: "Catalog and resolve pull request feedback for the current branch: number every comment, plan the fixes, implement them once approved, and reply to each comment appropriately. Use only when the user explicitly invokes /startbuilding:pr-resolve to address PR review feedback or resume a StartBuilding pr-resolve run."
 argument-hint: "Optional run directory or explicit plan-approval instruction; defaults to the pull request for the current branch"
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 # StartBuilding PR Resolve

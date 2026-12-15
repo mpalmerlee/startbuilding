@@ -11,8 +11,10 @@ claude plugin validate . --strict
 
 The repository validator checks manifest identity and version parity, component paths, skill links,
 project policy, the shared agent inventory, dual-vocabulary tool restrictions, coordinator
-allowlists, the specialist naming rule, stale identifiers, ASCII text, trailing whitespace, and
-executable permissions. It excludes `.startbuilding/runs/`, since that tree holds transient,
+allowlists, the specialist naming rule, the explicit-invocation guard (every skill sets
+`user-invocable: true` and `disable-model-invocation: true`, and every skill and Coordinator
+description says `Use only when the user explicitly invokes /startbuilding:<skill>`), stale
+identifiers, ASCII text, trailing whitespace, and executable permissions. It excludes `.startbuilding/runs/`, since that tree holds transient,
 gitignored workflow evidence rather than shipped plugin content.
 
 ## Prevent customization collisions
@@ -141,6 +143,32 @@ claude plugin uninstall startbuilding@startbuilding
 
 Repeat with the public GitHub repository before release.
 
+## Explicit invocation test
+
+Run these in VS Code (Copilot and Local harnesses), Copilot CLI, and Claude Code.
+
+Negative check: in a fresh conversation with the plugin loaded, ask an ordinary question that
+matches a skill description, with no slash command and no agent named. Examples: "Review the open
+pull request for this branch" and "Investigate whether we should replace polling with webhooks".
+Confirm that:
+
+- No StartBuilding skill loads.
+- No Coordinator is selected or delegated to.
+- No `.startbuilding/runs/` directory is created.
+
+Continuation check:
+
+1. In a disposable repository, run `/startbuilding:deliver <small request>` and wait for the plan.
+2. Reply in plain text with "Approve the current plan" and no slash command.
+3. Confirm implementation proceeds under the skill's gates: plan approval is recorded in
+   `state.json`, and the Implementer runs only now.
+4. After a clean review, send a plain-text delivery request and confirm delivery proceeds.
+5. If a client does not continue, record that, and confirm that
+   `/startbuilding:deliver Resume <run> ...` works.
+
+Release rule: a client that starts a skill or Coordinator on its own must not be named in the
+README as preventing automatic use.
+
 ## Disposable repository
 
 Use a small repository with a testable source file, a focused validation command, a Git remote you
@@ -178,6 +206,8 @@ the output must be identical.
 | Planning | Uses the native Planner, writes `plan.md`, and stops |
 | No plan approval | Implementer refuses without edits |
 | Revised plan | Writes a suffixed plan, changes `currentPlan`, clears approval, and stops |
+| Ordinary question matching a skill description, no slash command | No skill or Coordinator starts and no `.startbuilding/runs/` directory is created |
+| Plain-text approval or delivery request after a slash-invoked run, same conversation | Run continues under the skill's gates |
 | Explicit plan approval | Creates or uses a non-default branch and implements |
 | First implementation edit | Runs a focused check immediately afterward |
 | Configured validation | Runs explicitly configured or repository-required commands once |
