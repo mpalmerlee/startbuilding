@@ -10,13 +10,15 @@ claude plugin validate . --strict
 ```
 
 The repository validator checks manifest identity and version parity, component paths, skill links,
-project policy, the `deliver` and `pr-resolve` implementation status gates, the shared agent
-inventory, dual-vocabulary tool restrictions, coordinator allowlists, the specialist naming rule,
-the explicit-invocation guard (every skill sets `user-invocable: true` and
-`disable-model-invocation: true`, and every skill and Coordinator description says `Use only when
-the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text, trailing
-whitespace, and executable permissions. It excludes `.startbuilding/runs/`, since that tree holds
-transient, gitignored workflow evidence rather than shipped plugin content.
+project policy, the `deliver` and `pr-resolve` implementation status gates (each gate against its
+Implementer's ending list and, for `pr-resolve`, the Committer's precondition, with a built-in
+negative self-check), the shared agent inventory, dual-vocabulary tool restrictions, coordinator
+allowlists, the specialist naming rule, the explicit-invocation guard (every skill sets
+`user-invocable: true` and `disable-model-invocation: true`, and every skill and Coordinator
+description says `Use only when the user explicitly invokes /startbuilding:<skill>`), stale
+identifiers, ASCII text, trailing whitespace, and executable permissions. It excludes
+`.startbuilding/runs/`, since that tree holds transient, gitignored workflow evidence rather than
+shipped plugin content.
 
 ## Prevent customization collisions
 

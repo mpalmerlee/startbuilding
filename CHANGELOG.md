@@ -10,8 +10,10 @@ All notable changes to StartBuilding are documented in this file.
   Implementer to end `Status: ready for delivery`, but that Implementer ends
   `Status: ready for review`, so every finished implementation stopped as a malformed report. The
   `deliver` Coordinator now advances on `Status: ready for review`; `pr-resolve` still advances on
-  `Status: ready for delivery`. The validator checks both workflows' implementation gates against
-  their Implementers to prevent future mismatches.
+  `Status: ready for delivery`. The validator now requires each workflow to have exactly one
+  implementation gate sentence and a `Status: blocked` branch. It checks that sentence, the
+  Implementer's `End with exactly one of` list, and the `pr-resolve` Committer's precondition
+  against one status, and it self-checks that a mismatched status fails.
 
 ## 0.7.0 - 2026-12-14
 
