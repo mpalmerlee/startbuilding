@@ -64,6 +64,88 @@ NAMING_RULE_MARKERS = (
 INVOCATION_PHRASE = "Use only when the user explicitly invokes /startbuilding:{skill}"
 STALE_NAMING_TABLE = "| VS Code and Copilot | Claude Code |"
 
+DELIVER_IMPLEMENTATION_STATUS = "Status: ready for review"
+PR_RESOLVE_IMPLEMENTATION_STATUS = "Status: ready for delivery"
+# (workflow, stage the Coordinator advances to, gating Implementer status, Implementer agent)
+IMPLEMENTATION_GATES = (
+    (
+        "deliver",
+        "automated_review",
+        DELIVER_IMPLEMENTATION_STATUS,
+        "agents/startbuilding-implementer.agent.md",
+    ),
+    (
+        "pr-resolve",
+        "delivery",
+        PR_RESOLVE_IMPLEMENTATION_STATUS,
+        "agents/startbuilding-pr-resolve-implementer.agent.md",
+    ),
+)
+GATE_PHRASE = "only when the report's last line is exactly"
+ENDING_PHRASE = "End with exactly one of:"
+BLOCKED_STATUS = "Status: blocked"
+
+
+def gate_errors(text: str, stage: str, status: str) -> list[str]:
+    """Check the single status gate sentence and its blocked branch."""
+    flat = " ".join(text.split())
+    errors = []
+    if flat.count(GATE_PHRASE) != 1:
+        errors.append(f"must contain exactly one `{GATE_PHRASE}` gate")
+    if f"Set stage `{stage}` {GATE_PHRASE} `{status}`" not in flat:
+        errors.append(f"must advance to {stage} on `{status}`")
+    if f"ends `{BLOCKED_STATUS}`, set stage `implementation_blocked`" not in flat:
+        errors.append(f"must set implementation_blocked when the report ends `{BLOCKED_STATUS}`")
+    return errors
+
+
+def ending_errors(text: str, status: str) -> list[str]:
+    """Check the Implementer's `End with exactly one of:` bullets."""
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.strip() == ENDING_PHRASE]
+    if len(starts) != 1:
+        return [f"must contain exactly one `{ENDING_PHRASE}` line"]
+    found = []
+    for line in lines[starts[0] + 1 :]:
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"- `([^`]*)`", line.strip())
+        if not match:
+            break
+        found.append(match.group(1))
+    if found != [status, BLOCKED_STATUS]:
+        return [f"ending list must be `{status}` and `{BLOCKED_STATUS}`, found {found}"]
+    return []
+
+
+def self_check_gates() -> list[str]:
+    """Run the gate helpers on synthetic text so a weakened helper fails validation."""
+    stage, status, other = "automated_review", "Status: ready for review", "Status: ready for delivery"
+
+    def gate(st: str) -> str:
+        return (
+            f"Set stage `{stage}` {GATE_PHRASE} `{st}`. If it\n"
+            f"ends `{BLOCKED_STATUS}`, set stage `implementation_blocked` and stop.\n"
+        )
+
+    def ending(*items: str) -> str:
+        return ENDING_PHRASE + "\n\n" + "".join(f"- `{item}`\n" for item in items)
+
+    cases = (
+        ("correct gate and ending", not gate_errors(gate(status), stage, status)
+         and not ending_errors(ending(status, BLOCKED_STATUS), status)),
+        ("old status in gate", bool(gate_errors(gate(other), stage, status))),
+        ("conflicting second gate",
+         bool(gate_errors(gate(status) + gate(other), stage, status))),
+        ("missing blocked branch",
+         bool(gate_errors(gate(status).replace(BLOCKED_STATUS, "x"), stage, status))),
+        ("third ending status",
+         bool(ending_errors(ending(status, BLOCKED_STATUS, other), status))),
+        ("ending names a different status",
+         bool(ending_errors(ending(other, BLOCKED_STATUS), status))),
+    )
+    return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
+
 GRAPHS = {
     "deliver": {
         "roles": ("coordinator", "planner", "implementer", "reviewer", "committer"),
@@ -76,7 +158,7 @@ GRAPHS = {
         },
         "contract_markers": {
             "planner": ("Status: awaiting approval",),
-            "implementer": ("planApproval.artifact", "Status: ready for review"),
+            "implementer": ("planApproval.artifact", DELIVER_IMPLEMENTATION_STATUS),
             "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery"),
             "committer": (
                 "gh auth status",
@@ -128,8 +210,13 @@ GRAPHS = {
         },
         "contract_markers": {
             "pr-resolve-planner": ("Status: awaiting approval",),
-            "pr-resolve-implementer": ("planApproval.artifact", "Status: ready for delivery"),
-            "pr-resolve-committer": ("gh auth status", "git add -A", "Status: delivered"),
+            "pr-resolve-implementer": ("planApproval.artifact", PR_RESOLVE_IMPLEMENTATION_STATUS),
+            "pr-resolve-committer": (
+                "gh auth status",
+                "git add -A",
+                "Status: delivered",
+                f"Require the current implementation report to end `{PR_RESOLVE_IMPLEMENTATION_STATUS}`",
+            ),
         },
     },
     "repo-pr-status": {
@@ -278,6 +365,16 @@ class Validation:
                 self.fail(f"Skill {skill_name} has naming rule clauses out of order")
             if STALE_NAMING_TABLE in body:
                 self.fail(f"Skill {skill_name} still uses the per-client specialist table")
+
+        for workflow, stage, status, agent in IMPLEMENTATION_GATES:
+            stages = self.require_file(f"skills/{workflow}/references/workflow-stages.md")
+            if stages.is_file():
+                for error in gate_errors(stages.read_text(encoding="utf-8"), stage, status):
+                    self.fail(f"{workflow} stage gate {error}")
+            implementer = self.require_file(agent)
+            if implementer.is_file():
+                for error in ending_errors(implementer.read_text(encoding="utf-8"), status):
+                    self.fail(f"{workflow} Implementer {error}")
 
         config = self.read_json("skills/deliver/assets/project.json")
         if config.get("version") != 1:
@@ -452,6 +549,8 @@ class Validation:
                     self.fail(f"User-specific absolute path in {relative}")
 
     def run(self) -> int:
+        for error in self_check_gates():
+            self.fail(error)
         self.validate_manifests()
         self.validate_skill()
         self.validate_agents()
