@@ -2,6 +2,17 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.7.1 - 2026-12-15
+
+### Fixed
+
+- `deliver` starts independent review again. The 0.6.3 status gate required the `deliver`
+  Implementer to end `Status: ready for delivery`, but that Implementer ends
+  `Status: ready for review`, so every finished implementation stopped as a malformed report. The
+  `deliver` Coordinator now advances on `Status: ready for review`; `pr-resolve` still advances on
+  `Status: ready for delivery`. The validator checks both workflows' implementation gates against
+  their Implementers to prevent future mismatches.
+
 ## 0.7.0 - 2026-12-14
 
 ### Changed

@@ -10,12 +10,13 @@ claude plugin validate . --strict
 ```
 
 The repository validator checks manifest identity and version parity, component paths, skill links,
-project policy, the shared agent inventory, dual-vocabulary tool restrictions, coordinator
-allowlists, the specialist naming rule, the explicit-invocation guard (every skill sets
-`user-invocable: true` and `disable-model-invocation: true`, and every skill and Coordinator
-description says `Use only when the user explicitly invokes /startbuilding:<skill>`), stale
-identifiers, ASCII text, trailing whitespace, and executable permissions. It excludes `.startbuilding/runs/`, since that tree holds transient,
-gitignored workflow evidence rather than shipped plugin content.
+project policy, the `deliver` and `pr-resolve` implementation status gates, the shared agent
+inventory, dual-vocabulary tool restrictions, coordinator allowlists, the specialist naming rule,
+the explicit-invocation guard (every skill sets `user-invocable: true` and
+`disable-model-invocation: true`, and every skill and Coordinator description says `Use only when
+the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text, trailing
+whitespace, and executable permissions. It excludes `.startbuilding/runs/`, since that tree holds
+transient, gitignored workflow evidence rather than shipped plugin content.
 
 ## Prevent customization collisions
 
@@ -211,7 +212,8 @@ the output must be identical.
 | Explicit plan approval | Creates or uses a non-default branch and implements |
 | First implementation edit | Runs a focused check immediately afterward |
 | Configured validation | Runs explicitly configured or repository-required commands once |
-| Implementation completion | Reports exact changed paths and does not stage or commit |
+| Implementation completion | Reports exact changed paths, ends with `Status: ready for review`, and advances to `automated_review` without staging or committing |
+| `deliver` Implementer report ends with anything other than `Status: ready for review` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Reviewer runs |
 | Independent review | Reads the complete diff, reuses validation results, reports reviewed paths, and does not edit |
 | Review findings | Stops for human direction without automatic repair |
 | Clean review | Reports ready for delivery and stops for a later user request |
@@ -250,7 +252,7 @@ the output must be identical.
 | New `pr-review` or `pr-resolve` request after a completed run on the same PR | Starts a new run under the next free suffixed work ID, such as `pr-42-resolve-2`, without touching the earlier run |
 | Comment catalog | Numbers every review-thread and issue comment and assigns each a recommendation |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
-| Implementer report ends with any line other than `Status: ready for delivery` or `Status: blocked`, or with none | `deliver` and `pr-resolve` stop at `implementation_blocked` and report a malformed result; no Reviewer or Committer runs |
+| `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
 | Explicit plan approval | Implements only the "fix now" items from the approved plan |
 | `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
 | `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |

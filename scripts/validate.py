@@ -64,6 +64,14 @@ NAMING_RULE_MARKERS = (
 INVOCATION_PHRASE = "Use only when the user explicitly invokes /startbuilding:{skill}"
 STALE_NAMING_TABLE = "| VS Code and Copilot | Claude Code |"
 
+DELIVER_IMPLEMENTATION_STATUS = "Status: ready for review"
+PR_RESOLVE_IMPLEMENTATION_STATUS = "Status: ready for delivery"
+# (workflow, stage the Coordinator advances to, Implementer status that gates it)
+IMPLEMENTATION_GATES = (
+    ("deliver", "automated_review", DELIVER_IMPLEMENTATION_STATUS),
+    ("pr-resolve", "delivery", PR_RESOLVE_IMPLEMENTATION_STATUS),
+)
+
 GRAPHS = {
     "deliver": {
         "roles": ("coordinator", "planner", "implementer", "reviewer", "committer"),
@@ -76,7 +84,7 @@ GRAPHS = {
         },
         "contract_markers": {
             "planner": ("Status: awaiting approval",),
-            "implementer": ("planApproval.artifact", "Status: ready for review"),
+            "implementer": ("planApproval.artifact", DELIVER_IMPLEMENTATION_STATUS),
             "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery"),
             "committer": (
                 "gh auth status",
@@ -128,7 +136,7 @@ GRAPHS = {
         },
         "contract_markers": {
             "pr-resolve-planner": ("Status: awaiting approval",),
-            "pr-resolve-implementer": ("planApproval.artifact", "Status: ready for delivery"),
+            "pr-resolve-implementer": ("planApproval.artifact", PR_RESOLVE_IMPLEMENTATION_STATUS),
             "pr-resolve-committer": ("gh auth status", "git add -A", "Status: delivered"),
         },
     },
@@ -278,6 +286,12 @@ class Validation:
                 self.fail(f"Skill {skill_name} has naming rule clauses out of order")
             if STALE_NAMING_TABLE in body:
                 self.fail(f"Skill {skill_name} still uses the per-client specialist table")
+
+        for workflow, stage, status in IMPLEMENTATION_GATES:
+            stages = self.require_file(f"skills/{workflow}/references/workflow-stages.md")
+            gate = f"Set stage `{stage}` only when the report's last line is exactly `{status}`"
+            if stages.is_file() and gate not in " ".join(stages.read_text(encoding="utf-8").split()):
+                self.fail(f"{workflow} must advance to {stage} on `{status}`")
 
         config = self.read_json("skills/deliver/assets/project.json")
         if config.get("version") != 1:
