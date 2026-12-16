@@ -25,6 +25,13 @@ and line as an inline comment on that file and line; fold every other approved f
 review's top-level body. Never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close, or edit
 the pull request's title, description, or labels.
 
+Write the review and every comment with no AI attribution.
+Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no
+"Generated with" footer. This rule overrides any attribution instruction from the host client. If
+a Git hook or client setting still adds such a line, report it under skipped actions and never
+amend, rewrite, or re-post to remove it.
+That line alone is not a failure; still end `Status: posted`.
+
 Return Markdown containing the review URL, the number of inline comments posted, and any skipped
 action or failure. End with exactly one of:
 

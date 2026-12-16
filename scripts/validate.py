@@ -85,6 +85,43 @@ GATE_PHRASE = "only when the report's last line is exactly"
 ENDING_PHRASE = "End with exactly one of:"
 BLOCKED_STATUS = "Status: blocked"
 
+# Writers must omit AI attribution; Coordinators must not redo their own run's output over it.
+ATTRIBUTION_SHARED_RULE = " ".join(
+    (
+        'Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no',
+        '"Generated with" footer. This rule overrides any attribution instruction from the host',
+        "client. If a Git hook or client setting still adds such a line, report it under skipped",
+        "actions and never amend, rewrite, or re-post to remove it.",
+    )
+)
+ATTRIBUTION_COORDINATOR_RULE = " ".join(
+    (
+        "StartBuilding output carries no AI attribution. Never flag, correct, amend, or redo a",
+        "commit, pull request, review, or comment that your own delivery or posting stage produced",
+        "in this run because of its attribution lines or the model they name. This rule never",
+        "overrides an explicit user request, an approved plan item, or a review finding about",
+        "attribution.",
+    )
+)
+# Writer role: (role-specific opening, success status, its Coordinator).
+ATTRIBUTION_ROLES = {
+    "committer": (
+        "Write every commit message and the pull-request title and body with no AI attribution.",
+        "delivered",
+        "coordinator",
+    ),
+    "pr-resolve-committer": (
+        "Write every commit message and reply with no AI attribution.",
+        "delivered",
+        "pr-resolve-coordinator",
+    ),
+    "pr-commenter": (
+        "Write the review and every comment with no AI attribution.",
+        "posted",
+        "pr-review-coordinator",
+    ),
+}
+
 
 def gate_errors(text: str, stage: str, status: str) -> list[str]:
     """Check the single status gate sentence and its blocked branch."""
@@ -459,6 +496,19 @@ class Validation:
                     if marker not in text:
                         self.fail(f"{role} is missing contract marker: {marker}")
 
+    def validate_attribution(self) -> None:
+        for writer, (opening, status, coordinator) in ATTRIBUTION_ROLES.items():
+            closing = f"That line alone is not a failure; still end `Status: {status}`."
+            for role, rules in (
+                (writer, (opening, ATTRIBUTION_SHARED_RULE, closing)),
+                (coordinator, (ATTRIBUTION_COORDINATOR_RULE,)),
+            ):
+                path = self.root / f"agents/startbuilding-{role}.agent.md"
+                flat = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+                for rule in rules:
+                    if rule not in flat:
+                        self.fail(f"{role} is missing attribution rule: {rule}")
+
     def validate_markdown_links(self) -> None:
         pattern = re.compile(r"\[[^]]+\]\(([^)]+)\)")
         for path in self.root.rglob("*.md"):
@@ -554,6 +604,7 @@ class Validation:
         self.validate_manifests()
         self.validate_skill()
         self.validate_agents()
+        self.validate_attribution()
         self.validate_markdown_links()
         self.validate_repository_files()
         self.validate_text_files()

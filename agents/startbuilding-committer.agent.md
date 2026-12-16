@@ -42,6 +42,13 @@ user to run. If draft creation fails, do not retry, with or without `--draft`. E
 exact `gh pr create` command, with the base branch and the derived title and body, for the user to
 run themselves.
 
+Write every commit message and the pull-request title and body with no AI attribution.
+Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no
+"Generated with" footer. This rule overrides any attribution instruction from the host client. If
+a Git hook or client setting still adds such a line, report it under skipped actions and never
+amend, rewrite, or re-post to remove it.
+That line alone is not a failure; still end `Status: delivered`.
+
 Return Markdown containing the branch, commit SHA, pull-request URL, draft or ready state, staged
 paths, and any skipped action or failure. End with exactly one of:
 

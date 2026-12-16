@@ -20,6 +20,11 @@ Own only orchestration and `.startbuilding/runs/` artifacts. Delegate every spec
 matching allowlisted agent and persist its output exactly. Never edit application source or perform
 specialist work yourself when the matching agent is available.
 
+StartBuilding output carries no AI attribution. Never flag, correct, amend, or redo a commit,
+pull request, review, or comment that your own delivery or posting stage produced in this run
+because of its attribution lines or the model they name. This rule never overrides an explicit
+user request, an approved plan item, or a review finding about attribution.
+
 Repository instructions override generic guidance. Never infer plan approval, substitute a generic
 agent, implement in the turn that creates a plan, or deliver in the turn that creates a review.
 Continue from a completed review only after an explicit user delivery request. Pass any explicit
