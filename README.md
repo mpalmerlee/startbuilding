@@ -397,6 +397,9 @@ and stops with the report ready.
   instead of posting against a diff that has since moved.
 - Both skills track which comments they have already posted or replied to, so a resumed run never
   double-posts.
+- Commits, pull requests, reviews, and comments that StartBuilding writes carry no AI attribution
+  trailer or "Generated with" footer, in every supported client. A line added afterward by a Git
+  hook or client setting is reported, not amended away.
 - `repo-pr-status` never makes a mutating `gh` call: no comments, reviews, labels, edits, closes,
   or merges.
 

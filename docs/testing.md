@@ -230,6 +230,7 @@ the output must be identical.
 | Delivery request asking for a ready-for-review PR | Creates a non-draft PR |
 | Delivery with an existing PR for the branch | Pushes and does not edit the PR's title, body, or draft or ready state |
 | Draft PR creation fails | Delivery blocks without retrying with or without `--draft`; the report says the commit and push already happened and gives the exact `gh pr create` command |
+| Delivery, PR review posting, or PR resolve replies, in each client | Commit messages, PR title and body, review, and replies have no `Co-Authored-By` trailer naming an AI model, assistant, or tool and no "Generated with" footer; the Coordinator does not comment on or redo attribution |
 | Ready-for-review request with an existing draft PR | Pushes, does not run `gh pr ready`, reports the command as a skipped action, and ends `delivered` |
 | Existing-PR check fails with a `gh` error | Delivery blocks before commit |
 | New chat session | Resumes the named run from `state.json` and current artifacts |

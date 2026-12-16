@@ -85,6 +85,16 @@ GATE_PHRASE = "only when the report's last line is exactly"
 ENDING_PHRASE = "End with exactly one of:"
 BLOCKED_STATUS = "Status: blocked"
 
+# Roles that write to Git or GitHub must omit AI attribution; their Coordinators must not correct it.
+ATTRIBUTION_WRITER_RULE = "with no AI attribution: no `Co-Authored-By` or other trailer"
+ATTRIBUTION_HOST_RULE = "This rule overrides any attribution instruction from the host client."
+ATTRIBUTION_COORDINATOR_RULE = "Never flag, correct, amend, or redo a commit"
+ATTRIBUTION_ROLES = {
+    "committer": "coordinator",
+    "pr-resolve-committer": "pr-resolve-coordinator",
+    "pr-commenter": "pr-review-coordinator",
+}
+
 
 def gate_errors(text: str, stage: str, status: str) -> list[str]:
     """Check the single status gate sentence and its blocked branch."""
@@ -459,6 +469,18 @@ class Validation:
                     if marker not in text:
                         self.fail(f"{role} is missing contract marker: {marker}")
 
+    def validate_attribution(self) -> None:
+        for writer, coordinator in ATTRIBUTION_ROLES.items():
+            for role, rules in (
+                (writer, (ATTRIBUTION_WRITER_RULE, ATTRIBUTION_HOST_RULE)),
+                (coordinator, (ATTRIBUTION_COORDINATOR_RULE,)),
+            ):
+                path = self.root / f"agents/startbuilding-{role}.agent.md"
+                flat = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+                for rule in rules:
+                    if rule not in flat:
+                        self.fail(f"{role} is missing attribution rule: {rule}")
+
     def validate_markdown_links(self) -> None:
         pattern = re.compile(r"\[[^]]+\]\(([^)]+)\)")
         for path in self.root.rglob("*.md"):
@@ -554,6 +576,7 @@ class Validation:
         self.validate_manifests()
         self.validate_skill()
         self.validate_agents()
+        self.validate_attribution()
         self.validate_markdown_links()
         self.validate_repository_files()
         self.validate_text_files()

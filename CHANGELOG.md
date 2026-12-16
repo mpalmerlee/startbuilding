@@ -2,6 +2,21 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.7.2 - 2026-12-16
+
+### Changed
+
+- Commits, pull requests, reviews, and comments from the `deliver` Committer, the `pr-resolve`
+  Committer, and the `pr-review` PR Commenter carry no AI attribution: no `Co-Authored-By` trailer
+  naming a model, assistant, or tool, and no "Generated with" footer. The rule lives in the shared
+  agent files, so it applies in VS Code, Copilot CLI, and Claude Code, and it overrides the host
+  client's attribution instruction. A line still added by a Git hook or client setting is
+  reported, never amended away.
+- The `deliver`, `pr-resolve`, and `pr-review` Coordinators no longer flag, correct, or redo
+  delivered work because of attribution lines. Since 0.6.3 a Committer on a smaller model could
+  write a trailer naming its own model, and the Coordinator would then try to correct it.
+- `scripts/validate.py` fails if any of those six agents loses its attribution rule.
+
 ## 0.7.1 - 2026-12-15
 
 ### Fixed
