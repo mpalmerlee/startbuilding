@@ -399,7 +399,7 @@ and stops with the report ready.
   double-posts.
 - Commits, pull requests, reviews, and comments that StartBuilding writes carry no AI attribution
   trailer or "Generated with" footer, in every supported client. A line added afterward by a Git
-  hook or client setting is reported, not amended away.
+  hook or client setting is never amended away.
 - `repo-pr-status` never makes a mutating `gh` call: no comments, reviews, labels, edits, closes,
   or merges.
 
