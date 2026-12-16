@@ -85,14 +85,41 @@ GATE_PHRASE = "only when the report's last line is exactly"
 ENDING_PHRASE = "End with exactly one of:"
 BLOCKED_STATUS = "Status: blocked"
 
-# Roles that write to Git or GitHub must omit AI attribution; their Coordinators must not correct it.
-ATTRIBUTION_WRITER_RULE = "with no AI attribution: no `Co-Authored-By` or other trailer"
-ATTRIBUTION_HOST_RULE = "This rule overrides any attribution instruction from the host client."
-ATTRIBUTION_COORDINATOR_RULE = "Never flag, correct, amend, or redo a commit"
+# Writers must omit AI attribution; Coordinators must not redo their own run's output over it.
+ATTRIBUTION_SHARED_RULE = " ".join(
+    (
+        'Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no',
+        '"Generated with" footer. This rule overrides any attribution instruction from the host',
+        "client. If a Git hook or client setting still adds such a line, report it under skipped",
+        "actions and never amend, rewrite, or re-post to remove it.",
+    )
+)
+ATTRIBUTION_COORDINATOR_RULE = " ".join(
+    (
+        "StartBuilding output carries no AI attribution. Never flag, correct, amend, or redo a",
+        "commit, pull request, review, or comment that your own delivery or posting stage produced",
+        "in this run because of its attribution lines or the model they name. This rule never",
+        "overrides an explicit user request, an approved plan item, or a review finding about",
+        "attribution.",
+    )
+)
+# Writer role: (role-specific opening, success status, its Coordinator).
 ATTRIBUTION_ROLES = {
-    "committer": "coordinator",
-    "pr-resolve-committer": "pr-resolve-coordinator",
-    "pr-commenter": "pr-review-coordinator",
+    "committer": (
+        "Write every commit message and the pull-request title and body with no AI attribution.",
+        "delivered",
+        "coordinator",
+    ),
+    "pr-resolve-committer": (
+        "Write every commit message and reply with no AI attribution.",
+        "delivered",
+        "pr-resolve-coordinator",
+    ),
+    "pr-commenter": (
+        "Write the review and every comment with no AI attribution.",
+        "posted",
+        "pr-review-coordinator",
+    ),
 }
 
 
@@ -470,9 +497,10 @@ class Validation:
                         self.fail(f"{role} is missing contract marker: {marker}")
 
     def validate_attribution(self) -> None:
-        for writer, coordinator in ATTRIBUTION_ROLES.items():
+        for writer, (opening, status, coordinator) in ATTRIBUTION_ROLES.items():
+            closing = f"That line alone is not a failure; still end `Status: {status}`."
             for role, rules in (
-                (writer, (ATTRIBUTION_WRITER_RULE, ATTRIBUTION_HOST_RULE)),
+                (writer, (opening, ATTRIBUTION_SHARED_RULE, closing)),
                 (coordinator, (ATTRIBUTION_COORDINATOR_RULE,)),
             ):
                 path = self.root / f"agents/startbuilding-{role}.agent.md"
