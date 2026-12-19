@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-resolve-implementer
-description: "Implement an explicitly approved pr-resolve plan. Use for focused source changes and validation after a human approved the current plan artifact, before delivery replies to PR comments."
+description: "Implement an explicitly approved pr-resolve plan. Use for focused source changes and validation after the current plan artifact was approved, before delivery replies to PR comments."
 tools: [read, search, edit, execute, Read, ToolSearch, Glob, Grep, Edit, Write, Bash]
 agents: []
 user-invocable: false

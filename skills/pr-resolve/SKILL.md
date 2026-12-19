@@ -1,7 +1,7 @@
 ---
 name: pr-resolve
-description: "Catalog and resolve pull request feedback for the current branch: number every comment, plan the fixes, implement them once approved, and reply to each comment appropriately. Use only when the user explicitly invokes /startbuilding:pr-resolve to address PR review feedback or resume a StartBuilding pr-resolve run."
-argument-hint: "Optional run directory or explicit plan-approval instruction; defaults to the pull request for the current branch"
+description: "Catalog and resolve pull request feedback for the current branch: number every comment, plan the fixes, implement them once the plan is approved (automatically by default, or by you when the arguments start with --manual), and reply to each comment appropriately. Use only when the user explicitly invokes /startbuilding:pr-resolve to address PR review feedback or resume a StartBuilding pr-resolve run."
+argument-hint: "[--manual] Optional run directory or plan-approval instruction; defaults to the pull request for the current branch"
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -11,12 +11,17 @@ disable-model-invocation: true
 Catalog every comment on the pull request matching the currently checked-out branch, propose a
 category, recommendation, and implementation plan for each, implement the approved plan in
 logically grouped commits, push, and reply to each comment as appropriate. Repository instructions
-are authoritative. Never infer plan approval or combine that gate with implementation.
+are authoritative. The run is autonomous by default and stops only when an escalation rule fires.
+When the first token of the arguments is exactly `--manual` (or the configured `mode` is `manual`),
+the run is in manual mode and uses the human gates below. Never infer plan approval or combine a
+manual plan gate with implementation.
 
 Read the references when their subject becomes relevant:
 
 - [Workflow stages](./references/workflow-stages.md) defines transitions, agent delegation, the
-  human plan-approval gate, and blocked states.
+  plan-approval gate, and blocked states.
+- [Escalation rules](./references/escalation.md) defines mode selection, the config snapshot, the
+  escalation rules, and the outcome block.
 - [Artifact contract](./references/artifact-contract.md) defines durable run state, revisions, plan
   approval, and resume selection.
 
@@ -70,7 +75,10 @@ When choosing:
 
 - Require an open pull request for the current branch before any other action. Never search for or
   guess a different PR.
-- Stop after creating or revising a plan. Implementation requires a later explicit approval.
+- In manual mode, stop after creating or revising a plan. Implementation requires a later explicit
+  approval. In autonomous mode, record an automatic approval only when every escalation rule is
+  clear and no agent message supplied it, and stop with a `needs-you` outcome whenever a rule
+  fires. Answering a plan-stage stop returns the run to autonomous mode unless rule 2 or 3 fired.
 - The Planner has no shell or edit access at all. The Coordinator fetches the pull request diff and
   every existing comment during intake and persists them as plain files; the Planner only reads
   those files. The Implementer never commits, pushes, or replies. The Committer never edits source.
@@ -79,7 +87,7 @@ When choosing:
   a reply naming the commit that addressed it, or a reply explaining why no change was made. Never
   silently drop a comment that needed a response.
 - Never expand a comment's recommendation from "no action" to "fix now" during implementation
-  without that change appearing in a plan the human approved.
+  without that change appearing in an approved plan.
 - Track posted reply IDs so a resumed run never double-replies.
 - Preserve unrelated user changes and exclude them from this run.
 - Write the run artifacts that the artifact contract requires, and only under

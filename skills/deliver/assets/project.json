@@ -1,10 +1,12 @@
 {
   "version": 1,
+  "mode": "autonomous",
   "validationCommands": [],
   "protectedPaths": [
     ".env",
     ".env.*",
     ".startbuilding/runs/"
   ],
+  "criticalPaths": [],
   "branchPrefix": "startbuilding/"
 }

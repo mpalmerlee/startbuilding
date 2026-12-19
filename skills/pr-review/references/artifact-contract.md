@@ -14,10 +14,18 @@ suggest adding it.
   reads it.
 - `findings.md`: exact initial Reviewer output.
 - `posted.md`: exact Commenter result.
-- `state.json`: machine-readable stage, pointers, approved posting scope, and posted comment IDs.
+- `escalation.md`: the run's copy of [escalation.md](./escalation.md), read by the Reviewer.
+- `config.json`: the effective `mode` and `criticalPaths`, plus a `sources` object, in a shape that
+  can be copied to `.startbuilding/project.json`.
+- `decisions.md`: an append-only log of decisions made without a human, including mode changes,
+  automatic approvals, and findings that were capped or dropped.
+- `outcome.md`: the outcome block, including the `Rules:` and `Config:` lines.
+- `state.json`: machine-readable stage, pointers, mode, approved posting scope, and posted comment
+  IDs.
 
 Never overwrite completed evidence. A repeated stage uses the next available numeric suffix, such
-as `findings-2.md`, and updates the corresponding current pointer.
+as `findings-2.md`, `diff-2.patch`, `existing-comments-2.md`, or `outcome-2.md`, and updates the
+corresponding current pointer.
 
 ## State schema
 
@@ -34,7 +42,10 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
   },
   "stage": "intake",
   "currentFindings": null,
+  "currentOutcome": null,
   "approvedFindings": null,
+  "mode": {"value": "autonomous", "source": "default", "reason": null, "rules": []},
+  "autoReReviews": 0,
   "postedCommentIds": [],
   "createdAt": "2026-01-01T00:00:00Z",
   "updatedAt": "2026-01-01T00:00:00Z"
@@ -44,12 +55,20 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
 Timestamps use UTC RFC 3339 format. Paths are repository-relative, use forward slashes, and must
 not traverse outside the repository.
 
+`mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
+`mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
+resumes as manual.
+
 ## Approved posting scope
 
-Approval must originate from explicit user language and identify which findings to post, by number
-or unambiguously as all findings in the current artifact. Record the exact approved set, including
-any human edits to a finding's body or location, before posting. A revised findings artifact
-invalidates any prior approved scope.
+A user approval must originate from explicit user language and identify which findings to post, by
+number or unambiguously as all findings in the current artifact. A short affirmative reply, such as
+"ok", counts when it is sent right after a `needs-you` stop whose `Recommendation` names the
+findings artifact. Record the exact approved set, including any human edits to a finding's body or
+location, before posting, with `"approvedBy"` (`user` or `auto`), `approvalText`, and `basis`. In
+autonomous mode, the Coordinator may record `approvedBy: "auto"` with `approvalText: null` and
+`basis: "escalation.md: no rule fired"`, only while every escalation rule is clear, and only for at
+most 10 findings. A revised findings artifact invalidates any prior approved scope.
 
 ## Resume selection
 

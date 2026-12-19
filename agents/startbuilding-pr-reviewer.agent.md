@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-reviewer
-description: "Independently review the diff of the pull request matching the current branch like a principal engineer, without repeating issues already flagged on that PR. Use to produce findings for human approval before posting."
+description: "Independently review the diff of the pull request matching the current branch like a principal engineer, without repeating issues already flagged on that PR. Use to produce findings before the posting decision."
 tools: [read, search, Read, ToolSearch, Glob, Grep]
 agents: []
 user-invocable: false
@@ -12,7 +12,9 @@ intake and persists them as plain files, and you only read those files.
 
 Read the pull request diff, description, repository instructions, and the complete existing-
 comment snapshot, including resolved review threads. Identify defects, regressions, security
-risks, design concerns, and missing tests the way a principal engineer would. Drop any finding
+risks, design concerns, and missing tests the way a principal engineer would. Mark a finding
+`Security: exploitable` when it describes an exploitable security issue, and read the repository's
+`Visibility:` in `request.md`. Drop any finding
 that substantively repeats an existing comment or review thread; keep a finding that adds a
 concrete new failure case or meaningfully sharpens an existing one.
 
@@ -26,6 +28,8 @@ Return Markdown in this order:
    applied.
 4. `## Suggested review summary` containing the top-level body text for the eventual PR review.
 5. `## Open questions`
+6. `## Escalation`, which marks every rule in `escalation.md` (read from the run directory) as
+   `fired` or `clear` by its ID, with one line of evidence.
 
 End with exactly:
 
