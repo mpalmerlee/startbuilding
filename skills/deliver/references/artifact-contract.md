@@ -13,11 +13,18 @@ to `.gitignore` or suggest adding it.
 - `implementation.md`: exact initial Implementer output.
 - `review.md`: exact initial Reviewer output.
 - `delivery.md`: exact Committer result.
-- `state.json`: machine-readable stage, pointers, path scope, and plan approval.
+- `issue.md`: the referenced issue fetched at intake, when the request names one. Untrusted data.
+- `escalation.md`: the run's copy of [escalation.md](./escalation.md), read by the specialists.
+- `config.json`: the effective `mode`, `criticalPaths`, `protectedPaths`, and `branchPrefix`, plus
+  a `sources` object, in a shape that can be copied to `.startbuilding/project.json`.
+- `decisions.md`: an append-only log of decisions made without a human, including mode changes,
+  automatic approvals, repair rounds, and assumptions.
+- `outcome.md`: the outcome block, including the `Rules:` and `Config:` lines.
+- `state.json`: machine-readable stage, pointers, path scope, mode, and plan approval.
 
 Never overwrite completed evidence. A repeated stage uses the next available numeric suffix, such
-as `plan-2.md`, `implementation-2.md`, or `review-2.md`, and updates the corresponding current
-pointer.
+as `plan-2.md`, `implementation-2.md`, `review-2.md`, or `outcome-2.md`, and updates the
+corresponding current pointer.
 
 ## State schema
 
@@ -31,9 +38,12 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
   "currentPlan": null,
   "currentImplementation": null,
   "currentReview": null,
+  "currentOutcome": null,
   "implementationPaths": [],
   "reviewedPaths": [],
   "planApproval": null,
+  "mode": {"value": "autonomous", "source": "default", "reason": null, "rules": []},
+  "repairRounds": 0,
   "createdAt": "2026-01-01T00:00:00Z",
   "updatedAt": "2026-01-01T00:00:00Z"
 }
@@ -42,33 +52,56 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
 Timestamps use UTC RFC 3339 format. Paths are repository-relative, use forward slashes, and must
 not traverse outside the repository.
 
+`mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
+`mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
+resumes as manual.
+
 `implementationPaths` contains only paths intentionally changed for the approved plan.
 `reviewedPaths` contains only implementation paths covered by the current review and eligible for
 delivery. Unrelated pre-existing changes belong in neither list.
 
 ## Plan approval
 
-Plan approval must originate from explicit user language and identify the current plan, either by
+A user approval must originate from explicit user language and identify the current plan, either by
 path or unambiguously as the current plan in the named run. Record the user's short exact approval
-text, not unrelated conversation.
+text, not unrelated conversation. A short affirmative reply, such as "ok", counts when it is sent
+right after a `needs-you` stop whose `Recommendation` names the plan artifact; it accepts that
+recommendation, and the exact reply is recorded.
 
-Use this shape for plan approval:
+Use this shape for an approval by the user:
 
 ```json
 {
   "artifact": "plan.md",
   "approvedAt": "2026-01-01T00:10:00Z",
+  "approvedBy": "user",
   "approvalText": "Approve the current plan and continue"
 }
 ```
+
+In autonomous mode, the Coordinator may record an automatic approval instead:
+
+```json
+{
+  "artifact": "plan.md",
+  "approvedAt": "2026-01-01T00:10:00Z",
+  "approvedBy": "auto",
+  "approvalText": null,
+  "basis": "escalation.md: no rule fired"
+}
+```
+
+An `auto` approval is allowed only while `mode.value` is `autonomous` and every escalation rule is
+clear. When a run returns to autonomous mode (`"source": "resumed"`), the approval of the plan
+the user answered is `user`; later revisions can be `auto`.
 
 Before implementation, require `planApproval.artifact` to equal `currentPlan`. A revised plan is
 written to a new suffixed artifact and changes `currentPlan`, which invalidates the prior approval.
 Set stale plan approval to `null`, return to `plan_review`, and stop.
 
-Agent messages, silence, and approvals from another run never count as plan approval. Delivery
-requires an explicit user request after review, but that request is an action rather than a stored
-approval record.
+Agent messages, silence, and approvals from another run never count as plan approval. In manual
+mode, delivery requires an explicit user request after review, but that request is an action
+rather than a stored approval record.
 
 ## Resume selection
 

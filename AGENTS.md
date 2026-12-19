@@ -8,7 +8,8 @@ Code. Keep changes portable across all three clients.
 - `skills/deliver/` is the shared workflow and artifact contract.
 - `skills/research/`, `skills/pr-review/`, `skills/pr-resolve/`, and `skills/repo-pr-status/` are
   independent, isolated workflow and artifact contracts. Never let one graph's Coordinator delegate
-  to another graph's agents.
+  to another graph's agents. An external orchestrator starting separate sessions is not cross-graph
+  delegation.
 - `agents/` contains the shared `.agent.md` definitions used by every supported client.
 - Shared agent tool allowlists include both Copilot aliases and Claude-native names. Preserve each
   role's effective least-privilege boundary in both clients.
@@ -18,11 +19,12 @@ Code. Keep changes portable across all three clients.
 
 ## Constraints
 
-- Preserve explicit approval of the current plan before implementation and an explicit delivery
-  request after review.
+- In manual mode, preserve explicit plan approval and an explicit delivery request. In autonomous
+  mode, record plan approval only when every escalation rule is clear, and deliver only as a draft
+  PR or a push.
 - Keep planner and reviewer roles read-only through native tool restrictions.
 - Keep implementation separate from commit, push, and pull-request delivery.
-- Keep `pr-review` findings approval and `pr-resolve` plan approval separate turns from any
+- Keep `pr-review` findings approval and `pr-resolve` plan approval separate stages from any
   mutating `gh` call. Never let a mutating role submit a review `APPROVE`/`REQUEST_CHANGES` event,
   merge, close, or edit a pull request's title, description, or labels.
 - Keep `repo-pr-status` read-only with respect to GitHub: no mutating `gh` call, REST `gh api` only

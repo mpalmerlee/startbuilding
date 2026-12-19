@@ -1,6 +1,6 @@
 ---
 name: startbuilding-implementer
-description: "Implement an explicitly approved StartBuilding plan. Use for focused source changes, tests, and validation after a human approved the current plan artifact."
+description: "Implement an explicitly approved StartBuilding plan. Use for focused source changes, tests, and validation after the current plan artifact was approved."
 tools: [read, search, edit, execute, Read, ToolSearch, Glob, Grep, Edit, Write, Bash]
 agents: []
 user-invocable: false

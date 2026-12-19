@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "StartBuilding plugin releases",
-    "version": "0.7.2"
+    "version": "0.8.0"
   },
   "plugins": [
     {
       "name": "startbuilding",
       "source": "./",
-      "description": "Human-reviewed agentic graphs for software delivery, research, and pull-request review"
+      "description": "Agentic graphs for software delivery, research, and pull-request review and escalation-based human stops"
     }
   ]
 }

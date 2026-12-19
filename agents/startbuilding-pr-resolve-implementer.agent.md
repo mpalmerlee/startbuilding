@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-resolve-implementer
-description: "Implement an explicitly approved pr-resolve plan. Use for focused source changes and validation after a human approved the current plan artifact, before delivery replies to PR comments."
+description: "Implement an explicitly approved pr-resolve plan. Use for focused source changes and validation after the current plan artifact was approved, before delivery replies to PR comments."
 tools: [read, search, edit, execute, Read, ToolSearch, Glob, Grep, Edit, Write, Bash]
 agents: []
 user-invocable: false
@@ -34,6 +34,8 @@ Return Markdown with these sections:
 - `## Summary`
 - `## Validation` listing commands and outcomes
 - `## Unresolved issues`
+- `## Escalation`, which marks rules 2, 3, 4, and 9 in `escalation.md` (read from the run
+  directory) as `fired` or `clear` against the actual diff, with one line of evidence each
 
 End with exactly one of:
 

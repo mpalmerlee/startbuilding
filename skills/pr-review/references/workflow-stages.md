@@ -9,10 +9,14 @@ intake -> reviewing -> findings_review -> posting -> posted | posting_blocked
 
 Update `state.json` only after the corresponding artifact has been written successfully.
 
+Autonomous mode passes through `findings_review` without stopping when every escalation rule is
+clear. Manual mode stops there. [Escalation rules](./escalation.md) defines the modes, the rules,
+and the outcome block.
+
 ## Start or resume
 
-1. Read `AGENTS.md`, applicable repository instructions, and the run selection rules in the
-   artifact contract.
+1. Read `AGENTS.md`, applicable repository instructions, optional `.startbuilding/project.json`
+   (never create it), and the run selection rules in the artifact contract.
 2. Run `gh auth status`. Stop with a concrete blocker if `gh` is missing or unauthenticated.
 3. Run `gh pr view --json number,url,state,headRefName,baseRefName,title,body,isDraft` for the
    current branch. Stop if there is no open pull request for this branch; never search for or
@@ -21,15 +25,21 @@ Update `state.json` only after the corresponding artifact has been written succe
    that run directory already exists, such as from a completed earlier run on the same pull
    request, append the next free numeric suffix, such as `pr-42-review-2`, then `-3`, and so
    on. Never reuse or overwrite an existing run directory for a new run.
-5. For a new request, create the run directory, `request.md`, and initial `state.json` with stage
-   `intake`.
+5. For a new request, check whether the first token of the arguments is exactly `--manual`, and
+   strip it. Resolve the mode, and echo `Mode:` and `Config:` as the first two lines. Create the
+   run directory, then write `config.json` (`mode`, `criticalPaths`), `request.md`,
+   `escalation.md` (a copy of [escalation.md](./escalation.md)), and initial `state.json` with
+   the `mode` and stage `intake`.
 6. For a resumed request, validate the state shape and current artifact pointers before choosing a
-   transition.
+   transition. Refresh `config.json` as the escalation rules define. A state with no `mode` field
+   resumes as manual with source `legacy`.
 7. Preserve unrelated working-tree changes. Report them before continuing the run.
 
 ## Intake
 
-Record the pull request identity, URL, base and head branch names, and head SHA in `request.md`.
+Record the pull request identity, URL, base and head branch names, head SHA, and repository
+visibility in `request.md`. Get the visibility with `gh repo view --json visibility` and record it
+as `Visibility:`.
 Fetch the pull request diff (`gh pr diff` or `git diff <base>...<head>`) and every existing comment
 on the pull request, including review-thread comments (resolved or not) and plain conversation
 comments, and persist both as plain files (`diff.patch` and `existing-comments.md`) in the run
@@ -43,12 +53,22 @@ instructions, and the persisted existing-comment snapshot. The Reviewer has no t
 reading files: it cannot edit, execute, or fetch anything itself. It must read every existing
 comment before drafting findings and drop any finding that substantively repeats one.
 
-Persist the exact result to the next findings artifact, set `currentFindings`, set stage
-`findings_review`, and stop. Tell the user the artifact path and ask which findings to post.
+Persist the exact result to the next findings artifact, set `currentFindings`, and set stage
+`findings_review`.
+
+- In manual mode, stop. Tell the user the artifact path and ask which findings to post.
+- In autonomous mode, evaluate the Reviewer's `## Escalation` section and rule `R1`. If any rule
+  fired, post nothing, write a `needs-you` outcome, set `mode` to manual with source `escalation`
+  and the fired `rules`, and stop at `findings_review`. The run then stays manual: the user's
+  answer is the findings approval. Otherwise approve the top 10 findings by severity with
+  `approvedBy: "auto"`, log the cap and any dropped findings in `decisions.md`, set stage
+  `posting`, and continue in the same turn. If the findings artifact reports `No findings.`, the
+  approved scope is empty and the Commenter posts the no-findings review described under Posting.
 
 ## Findings review
 
-Continue only after an explicit human response identifying which findings to post, with any edits.
+In manual mode, continue only after an explicit human response identifying which findings to post,
+with any edits.
 
 - If the human requests revised findings, invoke the Reviewer again, persist a suffixed findings
   artifact, update `currentFindings`, and stop again at `findings_review`.
@@ -61,7 +81,12 @@ Never infer approval from silence or from approval recorded in another run.
 
 Re-fetch the pull request head SHA and compare it to the one recorded at intake. If it has moved,
 stop and require the findings to be reviewed again before posting, since inline diff positions are
-anchored to a specific commit.
+anchored to a specific commit. In autonomous mode, on the first move re-fetch the diff and
+comments into `diff-2.patch` and `existing-comments-2.md`, update `pullRequest.headSha`, review
+again, and set `autoReReviews` to 1. The new findings artifact clears the earlier approval and goes
+through the autonomous evaluation under Reviewing again, including the escalation check and the
+10-finding cap. On a second move, write a `needs-you` outcome (`R2`) and
+stop; the run stays manual.
 
 Invoke the native Commenter with only the approved posting scope and the current head SHA. The
 Commenter posts one pull-request review with `event: COMMENT`, anchoring each finding that names a
@@ -69,5 +94,10 @@ concrete file and line as an inline comment, and folding any other approved find
 review's top-level body. It must never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close,
 or edit the pull request's title, description, or labels.
 
+If the current findings artifact reports `No findings.`, the Commenter submits exactly one
+`COMMENT` review whose body states that the review found no issues, and never `APPROVE`. In
+autonomous mode `outcome.md` reports this as `delivered`.
+
 Persist the exact result to `posted.md`, record the posted comment IDs and URLs in `state.json`,
-and set stage `posted` or `posting_blocked`.
+and set stage `posted` or `posting_blocked`. In autonomous mode, also write `outcome.md`, where
+`delivered` means posted.

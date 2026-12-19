@@ -2,6 +2,37 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.8.0 - 2026-12-19
+
+### Changed
+
+- The default changes from gated to autonomous. `deliver`, `pr-review`, and `pr-resolve` now run to
+  the end unless an escalation rule fires. Pass `--manual` as the first word of the arguments, or
+  set `mode: manual` in `.startbuilding/project.json`, to keep the 0.7.2 behavior. Runs started
+  before 0.8.0 resume as manual.
+- Each skill gets `references/escalation.md`: a shared core of 9 rules (user-only answers, critical
+  areas, hard-to-undo changes, weakened checks, real design choices, conflicts, overlap with
+  uncommitted work, no progress, and new patterns without precedent) plus per-skill rules. Size
+  alone never stops a run.
+- Answering a plan-stage stop returns the run to autonomous mode, unless the stop was about a
+  critical area or something hard to undo. Every other stop keeps the run manual.
+- `deliver` repairs review findings automatically for at most 2 rounds, then stops if the review
+  still requests changes. Automatic delivery is always a draft pull request or a push to the
+  existing one, with `## Decisions` and `## Check visually` sections in a new pull request body.
+  `pr-review` posts at most the top 10 findings.
+- `pr-resolve` checks the changed paths (`P5`) and the Implementer's `## Escalation` before an
+  autonomous delivery, and `P3` covers any non-"fix now" answer to a blocking reviewer.
+  Autonomous `pr-review` with no findings posts one `COMMENT` review. A new pull request's
+  `## Decisions` section summarizes `decisions.md` instead of copying it.
+- Every run ends with an outcome (`delivered`, `needs-you`, or `blocked`) in `outcome.md`, logs its
+  own decisions in `decisions.md`, and writes the settings it used to `config.json`. Plan approval
+  records gain `approvedBy` and `basis`. StartBuilding never creates `.startbuilding/project.json`.
+- `.startbuilding/project.json` gains `mode` and `criticalPaths`. `version` stays `1`.
+- The `deliver` Planner writes `## Acceptance criteria` and `## Escalation`, and the Reviewer checks
+  the diff against both. The `pr-review` and `pr-resolve` agents write `## Escalation`.
+- `scripts/validate.py` checks that the three escalation cores are identical (with a negative
+  self-check), and that each skill and Coordinator documents both modes and `config.json`.
+
 ## 0.7.2 - 2026-12-16
 
 ### Changed

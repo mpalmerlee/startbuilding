@@ -2,7 +2,8 @@
 
 ## Product boundary
 
-StartBuilding is a framework for human-reviewed agentic graphs. The coding-agent host supplies
+StartBuilding is a framework for agentic graphs that are autonomous by default, with explicit human
+gates on request (`--manual`) and whenever an escalation rule fires. The coding-agent host supplies
 model execution and tools, the target repository supplies architecture and validation policy, Git
 supplies isolation and source history, and local files supply resumable workflow state. The
 `deliver` graph applies this framework to software changes; the `research` graph applies it to
@@ -12,6 +13,28 @@ read-only status report of every open pull request in a repository.
 
 StartBuilding does not provide a queue, background worker, database, scheduler, multi-user approval
 system, remote execution service, or project-management UI.
+
+## Modes and escalation
+
+`deliver`, `pr-review`, and `pr-resolve` run in one of two modes. The mode is `manual` when the
+first token of the skill arguments is exactly `--manual`, or when `mode` in
+`.startbuilding/project.json` is `manual`. Otherwise it is `autonomous`. Precedence is `--manual`,
+then config, then the default; nothing else lowers the mode.
+
+- An autonomous run stops only when an escalation rule in the skill's `references/escalation.md`
+  fires. The stop writes a `needs-you` outcome and leaves the run at the matching manual gate, so
+  the run is then manual.
+- Answering a stop at `plan_review` returns the run to autonomous mode, unless rule 2 (critical
+  area) or rule 3 (hard to undo) fired. This deliberately relaxes one-way escalation for plan-stage
+  questions: the user's answer settles the question, and the later gates still apply. A run kept
+  manual by rule 2 or 3 also stops before delivery.
+- Every other stop (a repair stop, a delivery stop, a findings or posting stop) keeps the run
+  manual, and the user's answer is the manual action for that gate. Manual modes set by the flag,
+  config, or a pre-0.8.0 run never return to autonomous.
+- Each skill copies its escalation rules into the run, so read-only specialists read the run's copy.
+  The shared core block is byte-identical in the three skills and checked by the static validator.
+- Each run writes `config.json` with the effective settings and where each came from. StartBuilding
+  never creates `.startbuilding/project.json`; the snapshot can be copied into place.
 
 ## Plugin layout
 
@@ -101,9 +124,10 @@ the existing-comment snapshot during intake and persists them as plain files, an
 reads those files. This closes a gap an earlier draft had - giving the Reviewer raw `Bash` to fetch
 `gh`/`git diff` itself, restricted only by a prose instruction, while it processes untrusted
 external content (arbitrary PR comment bodies). Only the Commenter may take a mutating action, and
-only after an explicit human approval names which findings to post. The Commenter never submits an
-`APPROVE` or `REQUEST_CHANGES` review event, so `pr-review` can never change a pull request's
-approval state.
+only after an approval that names which findings to post: explicit human approval in manual
+mode, or an automatic approval in autonomous mode when every escalation rule is clear. The
+Commenter never submits an `APPROVE` or `REQUEST_CHANGES` review event, so `pr-review` can never
+change a pull request's approval state.
 
 ## PR resolve components
 
@@ -121,8 +145,10 @@ Like the Reviewer, the Planner has no `Bash` or edit access at all: the Coordina
 pull request diff and every existing comment during intake and persists them as plain files, and
 the Planner only reads those files.
 
-`pr-resolve` deliberately has no independent-review role: the human plan-approval gate is the only
-gate before implementation, and the Committer delivers directly after implementation. Each
+`pr-resolve` deliberately has no independent-review role: the plan-approval gate (a human in manual
+mode, the escalation rules in autonomous mode) is the only gate before implementation, and the
+Committer delivers directly after implementation. In autonomous mode the Coordinator re-checks the
+changed paths and the Implementer's `## Escalation` before the Committer runs. Each
 catalogued comment gets exactly one resolution recorded in the plan (fix now, reply-only, or no
 action), and the Committer's replies must match: a commit reference for a fix, the plan's recorded
 reasoning for an explicit no-fix decision, or no reply at all for a pure observation.
@@ -167,13 +193,16 @@ planning
   -> delivered | delivery_blocked
 ```
 
-The transition out of `plan_review` requires explicit user approval of the current plan. The
-transition out of `delivery_confirmation` requires a later explicit delivery request. The turn
-that creates either the plan or review stops before the gated work.
+In manual mode, the transition out of `plan_review` requires explicit user approval of the current
+plan, and the transition out of `delivery_confirmation` requires a later explicit delivery request.
+The turn that creates either the plan or review stops before the gated work. In autonomous mode,
+the Coordinator records an automatic approval and delivers a draft only when every escalation rule
+is clear, repairing review findings for at most 2 rounds.
 
-Plan approval records the current plan artifact, UTC time, and short approval text. Plans are never
-overwritten; a revision creates a suffixed artifact and changes `currentPlan`, invalidating prior
-approval. Delivery confirmation is an action request and is not stored as an approval record.
+Plan approval records the current plan artifact, UTC time, who approved (`user` or `auto`), and the
+short approval text or the basis. Plans are never overwritten; a revision creates a suffixed
+artifact and changes `currentPlan`, invalidating prior approval. Delivery confirmation is an action
+request and is not stored as an approval record.
 
 The `research` graph uses its own, independent state machine:
 
@@ -200,8 +229,10 @@ intake
   -> reviewing (revise findings)
 ```
 
-The transition out of `findings_review` requires an explicit human approval naming which findings
-to post. Before posting, the workflow re-checks the pull request's head SHA against the SHA
+In manual mode, the transition out of `findings_review` requires an explicit human approval naming
+which findings to post. In autonomous mode, the Coordinator approves at most the top 10 findings
+automatically when every escalation rule is clear, and otherwise stops with `needs-you`. Before
+posting, the workflow re-checks the pull request's head SHA against the SHA
 recorded when the findings were produced, and stops instead of posting against a moved head.
 
 The `pr-resolve` graph uses its own, independent state machine:
@@ -215,10 +246,11 @@ intake
   -> delivered | delivery_blocked
 ```
 
-The transition out of `plan_review` requires explicit human approval of the current plan, recorded
-the same way as `deliver`'s plan approval. There is no independent-review stage: implementation
-transitions directly to delivery, which both delivers the approved changes and replies to the
-pull request's comments.
+In manual mode, the transition out of `plan_review` requires explicit human approval of the current
+plan, recorded the same way as `deliver`'s plan approval; in autonomous mode it is an automatic
+approval when every escalation rule is clear. There is no independent-review stage: implementation
+transitions directly to delivery (in manual mode, in a later turn), which both delivers the
+approved changes and replies to the pull request's comments.
 
 The `repo-pr-status` graph uses its own, independent state machine:
 
@@ -252,8 +284,9 @@ together, then pushes once every group has landed.
 
 ## Trust model
 
-The primary controls are native tool allowlists, isolated specialist contexts, current-plan human
-approval, explicit delivery confirmation, and explicit Git path staging. Instructions reinforce
+The primary controls are native tool allowlists, isolated specialist contexts, current-plan
+approval (human in manual mode, escalation-gated in autonomous mode), draft-only automatic delivery,
+explicit delivery confirmation in manual mode, and explicit Git path staging. Instructions reinforce
 those controls but do not replace them.
 
 `pr-review` and `pr-resolve` extend this model to GitHub mutation: both require `gh auth status` to

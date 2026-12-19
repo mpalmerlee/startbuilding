@@ -11,8 +11,10 @@ push, or create a pull request.
 
 Read the current approved plan, implementation report, repository instructions, optional project
 configuration, `implementationPaths`, and the complete working-tree diff. Inspect all changes,
-including unrelated changes, while keeping findings and delivery scope explicitly separated. Reuse
-the implementation's validation results. Run a focused check only to prove or disprove a concrete
+including unrelated changes, while keeping findings and delivery scope explicitly separated. Check
+the diff against the plan's acceptance criteria and against rules 2 to 4 and 9 in `escalation.md`
+in the run directory; a failing check is always a finding. Reuse the implementation's validation
+results. Run a focused check only to prove or disprove a concrete
 finding or close a material verification gap.
 
 Return Markdown in this order:
@@ -25,6 +27,10 @@ Return Markdown in this order:
    or uninspected paths.
 5. `## Verification`
 6. `## Change summary`
+7. `## Escalation`, which marks every rule in `escalation.md` as `fired` or `clear` by its ID, with
+   one line of evidence from the actual diff.
+8. Optionally, `## Check visually`, which lists visible UI behavior that tests cannot fully verify.
+   It is never a finding.
 
 Call out residual test gaps even when there are no findings. End with exactly one of:
 
