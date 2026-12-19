@@ -106,7 +106,11 @@ Config: <one of the three Config line forms>
 ```
 
 A `needs-you` run is left at the matching manual gate, so a plain reply resumes it. The
-`Recommendation` names the artifact it approves, for example `Approve plan-2.md`.
+`Recommendation` names the artifact it approves, for example `Approve plan-2.md`. For a rule 1 or
+rule 5 stop it also states the assumed answer or chosen approach, for example `Approve plan-2.md
+(assumes X; chooses A over B)`. When the answer needs a credential, an account, or a fact only the
+user can supply, the line is `Recommendation: none (reply with <what is needed>)`. It names no
+artifact, so a bare "ok" approves nothing.
 <!-- shared-escalation-core:end -->
 
 ## Config fields
@@ -120,10 +124,15 @@ A `needs-you` run is left at the matching manual gate, so a plain reply resumes 
   asks for.
 - **P2. Scope.** A comment asks for a change to the design or scope beyond the pull request's
   stated goal.
-- **P3. Pushback on a blocking reviewer.** The plan answers "reply-only, no change" to a comment
-  from a reviewer whose latest review state is `CHANGES_REQUESTED`. Disagreeing with a blocking
-  reviewer is a human decision.
+- **P3. Pushback on a blocking reviewer.** The plan gives any recommendation other than "fix now"
+  (for example reply-only or no action) for a comment from a reviewer whose latest review state in
+  `request.md` is `CHANGES_REQUESTED`. Disagreeing with a blocking reviewer is a human decision.
+  The Coordinator checks P3 itself, by joining the `request.md` review states with each catalog
+  entry's author and recommendation.
 - **P4. Only the author can answer.** A comment asks something only the pull request author can
   answer, such as product intent or a deadline.
+- **P5. Out-of-plan change.** After implementation, a changed path falls outside the plan's
+  groups. Before an autonomous delivery the Coordinator also re-matches `criticalPaths` against
+  the changed paths (rule 2) and evaluates the Implementer's `## Escalation`.
 - **Red checks.** Rule 8 applies to the Implementer's `## Validation` and `## Unresolved issues`:
   a red check stops the run before delivery.

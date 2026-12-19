@@ -50,7 +50,8 @@ directory. The Planner has no shell access and reads only what is persisted here
 ## Cataloging
 
 Invoke the native Planner with the persisted diff, the persisted existing-comment snapshot,
-repository instructions, and nearby tests. The Planner has no tool access beyond reading files: it
+`request.md` (for the reviewer states), `escalation.md`, repository instructions, and nearby
+tests. The Planner has no tool access beyond reading files: it
 cannot edit, execute, or fetch anything itself.
 
 The Planner assigns a stable number to each comment or review thread, records its kind
@@ -67,8 +68,9 @@ set stage `plan_review`.
 - In manual mode, stop. Tell the user the artifact path and ask for approval or revisions. Never
   implement in the turn that creates or revises the plan.
 - In autonomous mode, evaluate the plan's `## Escalation` section and match `criticalPaths`
-  against the group paths, and intersect `git status` paths with the plan's paths (rule 7). If all
-  are clear, record an automatic approval as the artifact contract
+  against the group paths, intersect `git status` paths with the plan's paths (rule 7), and check
+  P3 by joining the `request.md` review states with each catalog entry's author and recommendation.
+  If all are clear, record an automatic approval as the artifact contract
   defines, append it to `decisions.md`, and continue in the same turn. Otherwise write a
   `needs-you` outcome, set `mode` to manual with source `escalation` and the fired `rules`, and
   stop at `plan_review`. The `Recommendation` says which way the run will go once the user answers.
@@ -93,6 +95,9 @@ revised plan as described under Cataloging.
 
 ## Implementation
 
+Before invoking the Implementer, record the current `git status` paths (minus
+`.startbuilding/runs/`) in `state.json` as `preexistingPaths`.
+
 Invoke the native Implementer with the approved plan, run path, existing-change summary, and
 validation policy. After its first substantive edit, the Implementer runs the narrowest relevant
 check, then only commands explicitly configured in `.startbuilding/project.json` or required by
@@ -107,9 +112,17 @@ including a missing status line, as a malformed report: set stage `implementatio
 the user the report was malformed, and stop.
 
 In manual mode, stop after setting stage `delivery`, and deliver only in a later turn. In autonomous
-mode, check the report's `## Validation` and `## Unresolved issues` for a red check. If there is
-one, write a `needs-you` outcome (rule 8) and stop at `delivery`; this is a non-plan stop, so the
-run stays manual. Otherwise invoke the Committer in the same turn.
+mode, before the Committer runs, compute the changed paths: the `git status` paths minus
+`.startbuilding/runs/` and minus `preexistingPaths`. Write a `needs-you` outcome and stop at
+`delivery` when any of these is true; this is a non-plan stop, so the run stays manual:
+
+- the changed paths are not a subset of the plan's group paths, or do not equal the report's
+  `## Changed paths` (P5);
+- `criticalPaths` matches a changed path (rule 2);
+- the report's `## Escalation` marks rule 2, 3, 4, or 9 as fired;
+- the report's `## Validation` or `## Unresolved issues` shows a red check (rule 8).
+
+Otherwise invoke the Committer in the same turn.
 
 ## Delivery
 

@@ -11,6 +11,9 @@ running any command. You have no shell access: the coordinator fetches the pull 
 every existing comment during intake and persists them as plain files, and you only read those
 files.
 
+Read `request.md` in the run directory for each reviewer's latest review state. For each catalog
+entry, record the latest review state of its author (or `none`), so the coordinator can check P3.
+
 Read every existing comment on the pull request, including review-thread comments (resolved or
 not) and plain conversation comments. Assign a stable number to each comment or thread in the
 order encountered, and record its kind (`review-thread` or `issue-comment`), root comment ID or

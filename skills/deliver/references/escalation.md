@@ -106,7 +106,11 @@ Config: <one of the three Config line forms>
 ```
 
 A `needs-you` run is left at the matching manual gate, so a plain reply resumes it. The
-`Recommendation` names the artifact it approves, for example `Approve plan-2.md`.
+`Recommendation` names the artifact it approves, for example `Approve plan-2.md`. For a rule 1 or
+rule 5 stop it also states the assumed answer or chosen approach, for example `Approve plan-2.md
+(assumes X; chooses A over B)`. When the answer needs a credential, an account, or a fact only the
+user can supply, the line is `Recommendation: none (reply with <what is needed>)`. It names no
+artifact, so a bare "ok" approves nothing.
 <!-- shared-escalation-core:end -->
 
 ## Config fields
@@ -122,7 +126,8 @@ A `needs-you` run is left at the matching manual gate, so a plain reply resumes 
   `assumed`. The rule fires when no criteria can be written without inventing requirements, or when
   an `assumed` criterion changes behavior a user would see. Assumptions about internal details are
   logged in `decisions.md` and do not stop the run.
-- **Repair limit.** Rule 8 fires after at most 2 automatic repair rounds.
+- **Repair limit.** Rule 8 fires when the review after the 2nd automatic repair round still
+  requests changes. A clean review after that round continues to delivery.
 - **Reviewer re-check.** The Reviewer checks the diff against the acceptance criteria and repeats
   rules 2 to 4 and 9 against the actual diff, so a plan that under-reported is caught before
   delivery.

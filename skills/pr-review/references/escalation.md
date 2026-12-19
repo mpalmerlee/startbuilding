@@ -106,7 +106,11 @@ Config: <one of the three Config line forms>
 ```
 
 A `needs-you` run is left at the matching manual gate, so a plain reply resumes it. The
-`Recommendation` names the artifact it approves, for example `Approve plan-2.md`.
+`Recommendation` names the artifact it approves, for example `Approve plan-2.md`. For a rule 1 or
+rule 5 stop it also states the assumed answer or chosen approach, for example `Approve plan-2.md
+(assumes X; chooses A over B)`. When the answer needs a credential, an account, or a fact only the
+user can supply, the line is `Recommendation: none (reply with <what is needed>)`. It names no
+artifact, so a bare "ok" approves nothing.
 <!-- shared-escalation-core:end -->
 
 ## Config fields
@@ -116,8 +120,9 @@ A `needs-you` run is left at the matching manual gate, so a plain reply resumes 
 ## pr-review rules
 
 - **R1. Exploitable security finding on a public repository.** A finding marked `Security:
-  exploitable` on a repository whose `Visibility:` in `request.md` is public. Posting it would
-  disclose it, so stop instead.
+  exploitable` on a repository whose `Visibility:` in `request.md` is `PUBLIC` or `INTERNAL`
+  (compared without regard to case), or is missing or unrecognized. Only `PRIVATE` is clear.
+  Posting it would disclose it, so stop instead.
 - **R2. The head moved twice.** The pull request head moves during the run. Re-review once
   automatically, and stop if it moves again.
 - **10-finding cap.** This is not a stop. Post the top 10 findings by severity, record the rest in

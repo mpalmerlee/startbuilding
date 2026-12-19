@@ -118,7 +118,8 @@ implementation gate above, and review again.
   `repairRounds`, log the round in `decisions.md`, clear `reviewedPaths`, invoke the Implementer
   with the findings for a suffixed implementation artifact, apply the implementation gate above,
   and review again. Stop with `needs-you` (rule 8) when a finding returns, a round adds new
-  findings in code it touched, a check stays red, or 2 rounds are done.
+  findings in code it touched, a check stays red, or the review after the 2nd repair round
+  still requests changes.
 - For `Verdict: ready for delivery`, require `reviewedPaths` to cover every `implementationPaths`
   entry. Check the Reviewer's `## Escalation` section and match `criticalPaths` against
   `implementationPaths`. If any rule fired, set stage `delivery_confirmation`, write a `needs-you`

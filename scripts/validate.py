@@ -351,7 +351,11 @@ GRAPHS = {
         "contract_markers": {
             "pr-resolve-coordinator": MODE_MARKERS,
             "pr-resolve-planner": ("Status: awaiting approval", "## Escalation"),
-            "pr-resolve-implementer": ("planApproval.artifact", PR_RESOLVE_IMPLEMENTATION_STATUS),
+            "pr-resolve-implementer": (
+                "planApproval.artifact",
+                "## Escalation",
+                PR_RESOLVE_IMPLEMENTATION_STATUS,
+            ),
             "pr-resolve-committer": (
                 "gh auth status",
                 "git add -A",

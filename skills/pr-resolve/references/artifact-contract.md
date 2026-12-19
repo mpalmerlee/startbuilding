@@ -8,7 +8,8 @@ suggest adding it.
 
 ## Files
 
-- `request.md`: the pull request identity, URL, branch names, and head SHA at intake.
+- `request.md`: the pull request identity, URL, branch names, head SHA at intake, and each
+  reviewer's latest review state.
 - `diff.patch`: the pull request diff fetched at intake, exactly as the Planner reads it.
 - `existing-comments.md`: the existing-comment snapshot fetched at intake, exactly as the Planner
   reads it.
@@ -47,6 +48,7 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
   "planApproval": null,
   "mode": {"value": "autonomous", "source": "default", "reason": null, "rules": []},
   "repliedCommentNumbers": [],
+  "preexistingPaths": [],
   "createdAt": "2026-01-01T00:00:00Z",
   "updatedAt": "2026-01-01T00:00:00Z"
 }
@@ -58,6 +60,9 @@ not traverse outside the repository.
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
 `mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
 resumes as manual.
+
+`preexistingPaths` lists the `git status` paths (minus `.startbuilding/runs/`) recorded just before the
+Implementer runs.
 
 ## Plan approval
 
