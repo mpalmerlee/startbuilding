@@ -1,6 +1,6 @@
 {
   "name": "startbuilding",
-  "description": "Human-reviewed agentic graphs for software delivery, research, and pull-request review with focused coding agents.",
+  "description": "Agentic graphs for software delivery, research, and pull-request review with focused coding agents and escalation-based human stops.",
   "version": "0.8.0",
   "author": {
     "name": "Matt Palmerlee"

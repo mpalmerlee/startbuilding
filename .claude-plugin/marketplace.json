@@ -11,7 +11,7 @@
     {
       "name": "startbuilding",
       "source": "./",
-      "description": "Human-reviewed agentic graphs for software delivery, research, and pull-request review"
+      "description": "Agentic graphs for software delivery, research, and pull-request review and escalation-based human stops"
     }
   ]
 }
