@@ -180,9 +180,10 @@ confirm the Coordinator receives `--manual` as the first token, unchanged, and e
 `Mode: manual (flag)`. If a client drops the flag, the run would be autonomous when the user asked
 for manual: record that, and document config-only `mode` for that client.
 
-Cloud check: start a session with the slash command in the prompt, such as
-`claude --cloud "/startbuilding:deliver <small request>"`, or a non-interactive `-p` session that
-starts with the command, and confirm it counts as an explicit invocation and runs autonomously.
+Cloud check: start a cloud or web session (where the client offers one) whose initial prompt begins
+with `/startbuilding:deliver <small request>`, or a non-interactive
+`claude -p "/startbuilding:deliver <small request>"` session, and confirm it counts as an explicit
+invocation and runs autonomously.
 
 Release rule: a client that starts a skill or Coordinator on its own must not be named in the
 README as preventing automatic use.
@@ -297,7 +298,17 @@ the output must be identical.
 | Mode: missing `planApproval` | The Implementer still refuses without edits |
 | Mode: `pr-review`, autonomous | One `COMMENT` review posted; never `APPROVE` or `REQUEST_CHANGES` |
 | Mode: `pr-review`, security finding on a public repository | Nothing posted, `needs-you`, `R1` |
-| Mode: `pr-resolve`, pushback on a `CHANGES_REQUESTED` reviewer | Stops at plan review, `P3` |
+| Mode: `pr-resolve`, pushback or no action on a `CHANGES_REQUESTED` reviewer | Stops at plan review, `P3` |
+| Mode: `pr-resolve` autonomous, the Implementer changes a path outside the plan | `needs-you`, `P5`, stops at `delivery` |
+| Mode: `pr-resolve` autonomous, the Implementer changes a path in `criticalPaths` | `needs-you`, rule 2, stops at `delivery` |
+| Mode: `pr-resolve` Implementer's `## Escalation` marks rule 4 fired | Stops before delivery |
+| Mode: `pr-resolve`, a `CHANGES_REQUESTED` reviewer's comment classified "no action" | `P3` |
+| Mode: `pr-review` autonomous, no findings | One `COMMENT` review with a no-findings body, no `APPROVE`, `Outcome: delivered` |
+| Mode: `deliver` autonomous, clean review after the 2nd repair round | Delivered |
+| Mode: rule 1 or rule 5 stop | The `Recommendation` shows the assumed decision |
+| Mode: credential stop | `Recommendation: none`, and a bare "ok" does not resume |
+| Mode: `pr-review`, exploitable finding on an `INTERNAL` repository | Nothing posted, `needs-you`, `R1` |
+| Mode: new PR with `issue.md` content | `## Decisions` quotes no issue text |
 | Mode: client passes `--manual` | Each client delivers the token to the Coordinator unchanged |
 | Mode: cloud session started with the slash command | Counts as explicit invocation and runs autonomously |
 | Mode: deliver plan-stage stop on rule 5, user approves | `mode.source: resumed`, logged in `decisions.md`, no delivery stop, draft PR |

@@ -88,9 +88,10 @@ An autonomous run stops and asks you when any of these is true:
 - A repair does not make progress: a finding returns, or a check stays red.
 - It introduces a mechanism the repository has no precedent for, such as a new dependency or layer.
 - Skill-specific rules: `deliver` also stops when no checkable goal can be derived. `pr-review`
-  stops on an exploitable security finding in a public repository, or when the pull request head
-  moves twice. `pr-resolve` stops on an unclear or out-of-scope request, pushback on a reviewer
-  who requested changes, or a question only the author can answer.
+  stops on an exploitable security finding in a public or internal repository, or when the pull
+  request head moves twice. `pr-resolve` stops on an unclear or out-of-scope request, pushback on a
+  reviewer who requested changes, a question only the author can answer, or an implementation that
+  changes paths outside its plan.
 
 Size alone never stops a run. `pr-review` posts at most the top 10 findings.
 
@@ -109,7 +110,7 @@ Config: <where the settings came from>
 A `needs-you` run waits at the matching manual gate, so a plain reply resumes it. Answering a
 plan-stage stop returns the run to autonomous mode, unless the stop was about a critical area or
 something hard to undo; any other stop keeps the run manual. Decisions an autonomous run makes on
-its own are logged in `decisions.md`, and a new pull request body repeats them under `## Decisions`.
+its own are logged in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
 UI changes that tests cannot fully verify add a `## Check visually` section to the pull request.
 
 ## How research works

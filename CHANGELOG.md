@@ -16,10 +16,14 @@ All notable changes to StartBuilding are documented in this file.
   alone never stops a run.
 - Answering a plan-stage stop returns the run to autonomous mode, unless the stop was about a
   critical area or something hard to undo. Every other stop keeps the run manual.
-- `deliver` repairs review findings automatically for at most 2 rounds, then stops. Automatic
-  delivery is always a draft pull request or a push to the existing one, with `## Decisions` and
-  `## Check visually` sections in a new pull request body. `pr-review` posts at most the top 10
-  findings.
+- `deliver` repairs review findings automatically for at most 2 rounds, then stops if the review
+  still requests changes. Automatic delivery is always a draft pull request or a push to the
+  existing one, with `## Decisions` and `## Check visually` sections in a new pull request body.
+  `pr-review` posts at most the top 10 findings.
+- `pr-resolve` checks the changed paths (`P5`) and the Implementer's `## Escalation` before an
+  autonomous delivery, and `P3` covers any non-"fix now" answer to a blocking reviewer.
+  Autonomous `pr-review` with no findings posts one `COMMENT` review. A new pull request's
+  `## Decisions` section summarizes `decisions.md` instead of copying it.
 - Every run ends with an outcome (`delivered`, `needs-you`, or `blocked`) in `outcome.md`, logs its
   own decisions in `decisions.md`, and writes the settings it used to `config.json`. Plan approval
   records gain `approvedBy` and `basis`. StartBuilding never creates `.startbuilding/project.json`.

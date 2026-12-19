@@ -147,7 +147,8 @@ the Planner only reads those files.
 
 `pr-resolve` deliberately has no independent-review role: the plan-approval gate (a human in manual
 mode, the escalation rules in autonomous mode) is the only gate before implementation, and the
-Committer delivers directly after implementation. Each
+Committer delivers directly after implementation. In autonomous mode the Coordinator re-checks the
+changed paths and the Implementer's `## Escalation` before the Committer runs. Each
 catalogued comment gets exactly one resolution recorded in the plan (fix now, reply-only, or no
 action), and the Committer's replies must match: a commit reference for a fix, the plan's recorded
 reasoning for an explicit no-fix decision, or no reply at all for a pure observation.
