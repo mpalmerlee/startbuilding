@@ -62,7 +62,8 @@ Persist the exact result to the next findings artifact, set `currentFindings`, a
   and the fired `rules`, and stop at `findings_review`. The run then stays manual: the user's
   answer is the findings approval. Otherwise approve the top 10 findings by severity with
   `approvedBy: "auto"`, log the cap and any dropped findings in `decisions.md`, set stage
-  `posting`, and continue in the same turn.
+  `posting`, and continue in the same turn. If the findings artifact reports `No findings.`, the
+  approved scope is empty and the Commenter posts the no-findings review described under Posting.
 
 ## Findings review
 
@@ -92,6 +93,10 @@ Commenter posts one pull-request review with `event: COMMENT`, anchoring each fi
 concrete file and line as an inline comment, and folding any other approved finding into the
 review's top-level body. It must never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close,
 or edit the pull request's title, description, or labels.
+
+If the current findings artifact reports `No findings.`, the Commenter submits exactly one
+`COMMENT` review whose body states that the review found no issues, and never `APPROVE`. In
+autonomous mode `outcome.md` reports this as `delivered`.
 
 Persist the exact result to `posted.md`, record the posted comment IDs and URLs in `state.json`,
 and set stage `posted` or `posting_blocked`. In autonomous mode, also write `outcome.md`, where
