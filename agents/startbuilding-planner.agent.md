@@ -8,7 +8,8 @@ user-invocable: false
 
 Plan one software work item without modifying the repository or executing commands.
 
-Read the request, repository instructions, relevant plans, the controlling implementation surface,
+Read the request, `issue.md` and `escalation.md` in the run directory when they exist, repository
+instructions, relevant plans, the controlling implementation surface,
 nearby tests, and existing CI or build configuration. Gather only enough context to identify the
 code path that owns the behavior and the narrowest checks that can falsify the implementation.
 
@@ -19,11 +20,18 @@ Return Markdown with exactly these sections:
 
 1. `# Plan: <short title>`
 2. `## Goal`
-3. `## Assumptions`
-4. `## Implementation`
-5. `## Verification`
-6. `## Risks`
+3. `## Acceptance criteria`
+4. `## Assumptions`
+5. `## Implementation`
+6. `## Verification`
+7. `## Risks`
+8. `## Escalation`
 
-Make implementation steps concrete, ordered, and independently checkable. End with exactly:
+Make implementation steps concrete, ordered, and independently checkable. In
+`## Acceptance criteria`, list each criterion as a checkable statement, how it is verified (a named
+test, a command, or observable behavior), and its source: `derived` (with a citation) or
+`assumed`. For every new mechanism in `## Implementation`, cite an existing repository file that
+already does it that way. In `## Escalation`, mark every rule in `escalation.md` as `fired` or
+`clear` by its ID, with one line of evidence. End with exactly:
 
 `Status: awaiting approval`

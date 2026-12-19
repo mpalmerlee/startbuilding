@@ -1,7 +1,7 @@
 ---
 name: pr-review
-description: "Review the open pull request for the current branch like a principal engineer, skip issues already flagged on the PR, and post approved findings as PR comments after explicit human approval. Use only when the user explicitly invokes /startbuilding:pr-review."
-argument-hint: "Optional run directory or explicit findings-approval instruction; defaults to the pull request for the current branch"
+description: "Review the open pull request for the current branch like a principal engineer, skip issues already flagged on the PR, and post findings as one COMMENT review, autonomously by default or after your approval when the arguments start with --manual. Use only when the user explicitly invokes /startbuilding:pr-review."
+argument-hint: "[--manual] Optional run directory or findings-approval instruction; defaults to the pull request for the current branch"
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -9,13 +9,18 @@ disable-model-invocation: true
 # StartBuilding PR Review
 
 Review the pull request matching the currently checked-out branch, avoid repeating anything already
-raised on that PR, and post only human-approved findings back to GitHub with `gh`. Repository
-instructions are authoritative. Never infer findings approval or combine that gate with posting.
+raised on that PR, and post only approved findings back to GitHub with `gh`. The run is autonomous
+by default and stops only when an escalation rule fires. When the first token of the arguments is
+exactly `--manual` (or the configured `mode` is `manual`), the run is in manual mode and waits for
+human findings approval. Repository instructions are authoritative. Never infer findings approval
+or combine a manual findings gate with posting.
 
 Read the references when their subject becomes relevant:
 
 - [Workflow stages](./references/workflow-stages.md) defines transitions, agent delegation, the
-  human findings-approval gate, and blocked states.
+  findings-approval gate, and blocked states.
+- [Escalation rules](./references/escalation.md) defines mode selection, the config snapshot, the
+  escalation rules, and the outcome block.
 - [Artifact contract](./references/artifact-contract.md) defines durable run state, revisions, and
   resume selection.
 
@@ -73,8 +78,10 @@ When choosing:
   reads those files.
 - Never report a finding that substantively repeats an existing PR comment or review thread,
   resolved or not.
-- Stop after findings are ready and again before posting. Posting requires a later, explicit human
-  approval naming which findings to post.
+- In manual mode, stop after findings are ready and again before posting. Posting requires a later,
+  explicit human approval naming which findings to post. In autonomous mode, approve automatically
+  only when every escalation rule is clear, post at most 10 findings, and otherwise stop with a
+  `needs-you` outcome and post nothing.
 - Before posting, re-verify the pull request head has not moved since the findings were produced.
   Stop instead of posting against a stale diff.
 - Never submit a review with an `APPROVE` or `REQUEST_CHANGES` event, merge the pull request, close

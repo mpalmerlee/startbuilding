@@ -12,6 +12,8 @@ SKILLS = {
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/project-configuration.md",
+            "./references/escalation.md",
+            "`--manual`",
             "./assets/project.json",
             "startbuilding-planner",
             "startbuilding:startbuilding-planner",
@@ -30,6 +32,8 @@ SKILLS = {
         "markers": (
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
+            "./references/escalation.md",
+            "`--manual`",
             "startbuilding-pr-reviewer",
             "startbuilding:startbuilding-pr-reviewer",
         ),
@@ -38,6 +42,8 @@ SKILLS = {
         "markers": (
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
+            "./references/escalation.md",
+            "`--manual`",
             "startbuilding-pr-resolve-planner",
             "startbuilding:startbuilding-pr-resolve-planner",
         ),
@@ -183,6 +189,94 @@ def self_check_gates() -> list[str]:
     )
     return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
 
+# Every autonomous-capable Coordinator names the flag, both modes, and the config snapshot.
+MODE_MARKERS = ("`--manual`", "autonomous mode", "manual mode", "config.json")
+
+ESCALATION_START = "<!-- shared-escalation-core:start -->"
+ESCALATION_END = "<!-- shared-escalation-core:end -->"
+ESCALATION_FILES = (
+    "skills/deliver/references/escalation.md",
+    "skills/pr-review/references/escalation.md",
+    "skills/pr-resolve/references/escalation.md",
+)
+ESCALATION_CORE_MARKERS = (
+    *(f"{n}. **" for n in range(1, 10)),
+    "`--manual`",
+    "criticalPaths",
+    "resumed",
+    "config.json",
+    "Config:",
+)
+# Markers each artifact contract must carry for the approval record and config snapshot.
+ARTIFACT_CONTRACT_MARKERS = {
+    "deliver": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
+    "pr-resolve": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
+    "pr-review": ('"approvedBy"', "config.json"),
+}
+
+
+def escalation_core_errors(texts: dict[str, str]) -> list[str]:
+    """Check each escalation file's shared core block, and that all blocks are identical."""
+    errors = []
+    blocks = {}
+    for name, text in texts.items():
+        if text.count(ESCALATION_START) != 1 or text.count(ESCALATION_END) != 1:
+            errors.append(f"{name} must contain exactly one start and one end core marker")
+            continue
+        start = text.index(ESCALATION_START) + len(ESCALATION_START)
+        end = text.index(ESCALATION_END)
+        if end < start:
+            errors.append(f"{name} core end marker comes before the start marker")
+            continue
+        block = text[start:end]
+        if not block.strip():
+            errors.append(f"{name} core block is empty")
+            continue
+        for marker in ESCALATION_CORE_MARKERS:
+            if marker not in block:
+                errors.append(f"{name} core block is missing: {marker}")
+        blocks[name] = block
+    if len(set(blocks.values())) > 1:
+        reference = next(iter(blocks.values()))
+        for name, block in blocks.items():
+            if block != reference:
+                errors.append(f"{name} core block differs from the other escalation files")
+    return errors
+
+
+def self_check_escalation() -> list[str]:
+    """Run the escalation helper on synthetic text so a weakened helper fails validation."""
+    body = "\n".join(ESCALATION_CORE_MARKERS) + "\n"
+
+    def doc(block: str, tail: str = "") -> str:
+        return f"head\n{ESCALATION_START}\n{block}{ESCALATION_END}\n{tail}"
+
+    def check(texts: dict[str, str]) -> bool:
+        return bool(escalation_core_errors(texts))
+
+    good = {"a": doc(body, "x"), "b": doc(body, "y"), "c": doc(body)}
+    cases = (
+        ("identical core blocks", not escalation_core_errors(good)),
+        ("one differing character", check({**good, "b": doc(body + "z\n")})),
+        ("missing end marker", check({**good, "b": good["b"].replace(ESCALATION_END, "")})),
+        ("duplicate start marker", check({**good, "b": ESCALATION_START + good["b"]})),
+        (
+            "end marker before start",
+            check({**good, "b": f"{ESCALATION_END}\n{body}{ESCALATION_START}\n"}),
+        ),
+        ("empty block", check({**good, "b": doc("")})),
+        (
+            "block missing rule 9",
+            check({k: doc(body.replace("9. **", "9 ")) for k in good}),
+        ),
+        (
+            "block missing Config:",
+            check({k: doc(body.replace("Config:", "Cfg")) for k in good}),
+        ),
+    )
+    return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
+
+
 GRAPHS = {
     "deliver": {
         "roles": ("coordinator", "planner", "implementer", "reviewer", "committer"),
@@ -194,10 +288,13 @@ GRAPHS = {
             "committer": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "planner": ("Status: awaiting approval",),
+            "coordinator": MODE_MARKERS,
+            "planner": ("Status: awaiting approval", "## Acceptance criteria", "## Escalation"),
             "implementer": ("planApproval.artifact", DELIVER_IMPLEMENTATION_STATUS),
-            "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery"),
+            "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery", "## Escalation"),
             "committer": (
+                "## Decisions",
+                "## Check visually",
                 "gh auth status",
                 "git add -A",
                 "Status: delivered",
@@ -228,8 +325,14 @@ GRAPHS = {
             "pr-commenter": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "pr-reviewer": ("Status: findings ready",),
-            "pr-commenter": ("gh auth status", "REQUEST_CHANGES", "Status: posted"),
+            "pr-review-coordinator": MODE_MARKERS,
+            "pr-reviewer": ("Status: findings ready", "## Escalation"),
+            "pr-commenter": (
+                "gh auth status",
+                "REQUEST_CHANGES",
+                "Status: posted",
+                "(`approvedBy` `user` or `auto`)",
+            ),
         },
     },
     "pr-resolve": {
@@ -246,7 +349,8 @@ GRAPHS = {
             "pr-resolve-committer": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "pr-resolve-planner": ("Status: awaiting approval",),
+            "pr-resolve-coordinator": MODE_MARKERS,
+            "pr-resolve-planner": ("Status: awaiting approval", "## Escalation"),
             "pr-resolve-implementer": ("planApproval.artifact", PR_RESOLVE_IMPLEMENTATION_STATUS),
             "pr-resolve-committer": (
                 "gh auth status",
@@ -422,6 +526,13 @@ class Validation:
         if not isinstance(protected, list) or ".startbuilding/runs/" not in protected:
             self.fail("Run artifacts must be protected")
 
+        if "mode" in config and config["mode"] not in ("autonomous", "manual"):
+            self.fail("Project configuration mode must be autonomous or manual")
+        if "criticalPaths" in config and config["criticalPaths"] != []:
+            self.fail("Project configuration template must not pre-fill criticalPaths")
+        if "sources" in config:
+            self.fail("Project configuration template must not contain sources")
+
         research_config = self.read_json("skills/research/assets/research-project.json")
         if research_config.get("version") != 1:
             self.fail("Research project configuration version must be 1")
@@ -429,6 +540,21 @@ class Validation:
         status_config = self.read_json("skills/repo-pr-status/assets/repo-pr-status-config.json")
         if status_config.get("version") != 1:
             self.fail("Repo PR status configuration version must be 1")
+
+    def validate_escalation(self) -> None:
+        texts = {}
+        for relative_path in ESCALATION_FILES:
+            path = self.require_file(relative_path)
+            if path.is_file():
+                texts[relative_path] = path.read_text(encoding="utf-8")
+        for error in escalation_core_errors(texts):
+            self.fail(f"Escalation rules: {error}")
+        for skill_name, markers in ARTIFACT_CONTRACT_MARKERS.items():
+            path = self.require_file(f"skills/{skill_name}/references/artifact-contract.md")
+            text = path.read_text(encoding="utf-8") if path.is_file() else ""
+            for marker in markers:
+                if marker not in text:
+                    self.fail(f"{skill_name} artifact contract is missing marker: {marker}")
 
     def validate_agents(self) -> None:
         agent_dir = self.root / "agents"
@@ -601,8 +727,11 @@ class Validation:
     def run(self) -> int:
         for error in self_check_gates():
             self.fail(error)
+        for error in self_check_escalation():
+            self.fail(error)
         self.validate_manifests()
         self.validate_skill()
+        self.validate_escalation()
         self.validate_agents()
         self.validate_attribution()
         self.validate_markdown_links()

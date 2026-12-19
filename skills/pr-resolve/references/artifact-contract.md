@@ -15,10 +15,17 @@ suggest adding it.
 - `plan.md`: exact initial Planner output, including the comment catalog.
 - `implementation.md`: exact initial Implementer output.
 - `delivery.md`: exact Committer result.
-- `state.json`: machine-readable stage, pointers, plan approval, and posted reply IDs.
+- `escalation.md`: the run's copy of [escalation.md](./escalation.md), read by the Planner.
+- `config.json`: the effective `mode`, `criticalPaths`, and `protectedPaths`, plus a `sources`
+  object, in a shape that can be copied to `.startbuilding/project.json`.
+- `decisions.md`: an append-only log of decisions made without a human, including mode changes and
+  automatic approvals.
+- `outcome.md`: the outcome block, including the `Rules:` and `Config:` lines.
+- `state.json`: machine-readable stage, pointers, mode, plan approval, and posted reply IDs.
 
 Never overwrite completed evidence. A repeated stage uses the next available numeric suffix, such
-as `plan-2.md` or `implementation-2.md`, and updates the corresponding current pointer.
+as `plan-2.md`, `implementation-2.md`, or `outcome-2.md`, and updates the corresponding current
+pointer.
 
 ## State schema
 
@@ -36,7 +43,9 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
   "stage": "intake",
   "currentPlan": null,
   "currentImplementation": null,
+  "currentOutcome": null,
   "planApproval": null,
+  "mode": {"value": "autonomous", "source": "default", "reason": null, "rules": []},
   "repliedCommentNumbers": [],
   "createdAt": "2026-01-01T00:00:00Z",
   "updatedAt": "2026-01-01T00:00:00Z"
@@ -46,21 +55,44 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
 Timestamps use UTC RFC 3339 format. Paths are repository-relative, use forward slashes, and must
 not traverse outside the repository.
 
+`mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
+`mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
+resumes as manual.
+
 ## Plan approval
 
-Plan approval must originate from explicit user language and identify the current plan, either by
+A user approval must originate from explicit user language and identify the current plan, either by
 path or unambiguously as the current plan in the named run. Record the user's short exact approval
-text, not unrelated conversation.
+text, not unrelated conversation. A short affirmative reply, such as "ok", counts when it is sent
+right after a `needs-you` stop whose `Recommendation` names the plan artifact; it accepts that
+recommendation, and the exact reply is recorded.
 
-Use this shape for plan approval:
+Use this shape for an approval by the user:
 
 ```json
 {
   "artifact": "plan.md",
   "approvedAt": "2026-01-01T00:10:00Z",
+  "approvedBy": "user",
   "approvalText": "Approve the current plan and continue"
 }
 ```
+
+In autonomous mode, the Coordinator may record an automatic approval instead:
+
+```json
+{
+  "artifact": "plan.md",
+  "approvedAt": "2026-01-01T00:10:00Z",
+  "approvedBy": "auto",
+  "approvalText": null,
+  "basis": "escalation.md: no rule fired"
+}
+```
+
+An `auto` approval is allowed only while `mode.value` is `autonomous` and every escalation rule is
+clear. When a run returns to autonomous mode (`"source": "resumed"`), the approval of the plan the
+user answered is `user`; later revisions can be `auto`.
 
 Before implementation, require `planApproval.artifact` to equal `currentPlan`. A revised plan is
 written to a new suffixed artifact and changes `currentPlan`, which invalidates the prior approval.

@@ -37,6 +37,8 @@ Return Markdown with exactly these sections:
    path belongs to exactly one group: when two fixes touch the same file, put them in the same
    group. One group is valid.
 4. `## Verification`
+5. `## Escalation`, which marks every rule in `escalation.md` (read from the run directory) as
+   `fired` or `clear` by its ID, with one line of evidence.
 
 End with exactly:
 

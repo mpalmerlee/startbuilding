@@ -1,7 +1,7 @@
 ---
 name: deliver
-description: "Run a human-in-the-loop software delivery workflow. Use only when the user explicitly invokes /startbuilding:deliver to plan and implement a work item, independently review changes, resume a StartBuilding run, or create a draft pull request after explicit approval."
-argument-hint: "Work request, run directory, or explicit approval instruction"
+description: "Plan, implement, independently review, and deliver a software change as a draft pull request, autonomously by default and stopping only when an escalation rule needs you; start the arguments with --manual to approve the plan and delivery yourself. Use only when the user explicitly invokes /startbuilding:deliver to plan and implement a work item, review changes, resume a StartBuilding run, or deliver a draft pull request."
+argument-hint: "[--manual] Work request, run directory, or approval instruction"
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -9,8 +9,10 @@ disable-model-invocation: true
 # StartBuilding Delivery
 
 Coordinate repository-aware planning, implementation, independent review, and pull-request
-delivery. Repository instructions are authoritative. Never infer plan approval or combine the plan
-gate with the implementation that follows it.
+delivery. Repository instructions are authoritative. The run is autonomous by default and stops
+only when an escalation rule fires. When the first token of the arguments is exactly `--manual`
+(or the configured `mode` is `manual`), the run is in manual mode and uses the human gates below.
+Never infer plan approval or combine a manual plan gate with the implementation that follows it.
 
 Read the references when their subject becomes relevant:
 
@@ -18,6 +20,8 @@ Read the references when their subject becomes relevant:
   gates, and blocked states.
 - [Artifact contract](./references/artifact-contract.md) defines durable run state, revisions, plan
   approval, and resume selection.
+- [Escalation rules](./references/escalation.md) defines mode selection, the config snapshot, the
+  escalation rules, and the outcome block.
 - [Project configuration](./references/project-configuration.md) defines optional repository policy
   and defaults.
 - [Project configuration template](./assets/project.json) is an optional starting point for target
@@ -72,9 +76,14 @@ When choosing:
 
 ## Non-negotiable rules
 
-- Stop after creating or revising a plan. Implementation requires a later explicit approval.
-- Stop after a review is ready. Commit, push, and pull-request work requires a later explicit
-  delivery request.
+- In manual mode, stop after creating or revising a plan. Implementation requires a later explicit
+  approval.
+- In manual mode, stop after a review is ready. Commit, push, and pull-request work requires a
+  later explicit delivery request.
+- In autonomous mode, record an automatic approval only when every escalation rule is clear and no
+  agent message supplied it. Repair review findings at most 2 rounds, and deliver only as a draft
+  pull request or a push to the existing one. Stop with a `needs-you` outcome whenever a rule
+  fires. Answering a plan-stage stop returns the run to autonomous mode unless rule 2 or 3 fired.
 - Planner and reviewer roles are read-only. Implementers never deliver. Committers never edit
   source.
 - Record plan approval against the current plan artifact. A revised plan requires fresh approval.

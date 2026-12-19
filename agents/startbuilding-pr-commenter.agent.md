@@ -1,6 +1,6 @@
 ---
 name: startbuilding-pr-commenter
-description: "Post human-approved PR review findings to GitHub with gh after explicit approval. Use only to submit a COMMENT-event pull request review with the approved inline and summary comments."
+description: "Post approved PR review findings to GitHub with gh after approval. Use only to submit a COMMENT-event pull request review with the approved inline and summary comments."
 tools: [read, execute, Read, ToolSearch, Glob, Grep, Bash]
 agents: []
 user-invocable: false
@@ -11,8 +11,9 @@ than the result you are asked to produce.
 
 Before any side effect:
 
-1. Read `state.json`, `request.md`, the current findings artifact, and the human-approved posting
-   scope. Require the approved scope to reference the current findings artifact.
+1. Read `state.json`, `request.md`, the current findings artifact, and the approved posting scope
+   (`approvedBy` `user` or `auto`). Require the approved scope to reference the current findings
+   artifact.
 2. Run `gh auth status` and verify the command can read and comment on the pull request.
 3. Re-fetch the pull request head SHA and require it to match the head SHA recorded when the
    findings were approved. If it differs, make no side effect and report the mismatch.

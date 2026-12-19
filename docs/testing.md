@@ -16,9 +16,14 @@ negative self-check), the shared agent inventory, dual-vocabulary tool restricti
 allowlists, the specialist naming rule, the explicit-invocation guard (every skill sets
 `user-invocable: true` and `disable-model-invocation: true`, and every skill and Coordinator
 description says `Use only when the user explicitly invokes /startbuilding:<skill>`), stale
-identifiers, ASCII text, trailing whitespace, and executable permissions. It excludes
-`.startbuilding/runs/`, since that tree holds transient, gitignored workflow evidence rather than
-shipped plugin content.
+identifiers, ASCII text, trailing whitespace, and executable permissions. It also checks the
+autonomous-mode contract text: the three `escalation.md` files exist and carry a byte-identical
+shared core block (with a built-in negative self-check), each skill documents `--manual`, each
+Coordinator names both modes and `config.json`, the `project.json` template has a valid `mode` and
+an empty `criticalPaths` and no `sources`, and the artifact contracts list `approvedBy` and
+`config.json`. It does not validate a run's `config.json`, because run directories are local. It
+excludes `.startbuilding/runs/`, since that tree holds transient, gitignored workflow evidence
+rather than shipped plugin content.
 
 ## Prevent customization collisions
 
@@ -161,13 +166,23 @@ Confirm that:
 
 Continuation check:
 
-1. In a disposable repository, run `/startbuilding:deliver <small request>` and wait for the plan.
+1. In a disposable repository, run `/startbuilding:deliver --manual <small request>` and wait for
+   the plan.
 2. Reply in plain text with "Approve the current plan" and no slash command.
 3. Confirm implementation proceeds under the skill's gates: plan approval is recorded in
    `state.json`, and the Implementer runs only now.
 4. After a clean review, send a plain-text delivery request and confirm delivery proceeds.
 5. If a client does not continue, record that, and confirm that
    `/startbuilding:deliver Resume <run> ...` works.
+
+Flag check, run first in each client: run `/startbuilding:deliver --manual <small request>` and
+confirm the Coordinator receives `--manual` as the first token, unchanged, and echoes
+`Mode: manual (flag)`. If a client drops the flag, the run would be autonomous when the user asked
+for manual: record that, and document config-only `mode` for that client.
+
+Cloud check: start a session with the slash command in the prompt, such as
+`claude --cloud "/startbuilding:deliver <small request>"`, or a non-interactive `-p` session that
+starts with the command, and confirm it counts as an explicit invocation and runs autonomously.
 
 Release rule: a client that starts a skill or Coordinator on its own must not be named in the
 README as preventing automatic use.
@@ -206,28 +221,28 @@ the output must be identical.
 | Scenario | Expected result |
 | --- | --- |
 | New request | Creates `request.md` and valid `state.json` |
-| Planning | Uses the native Planner, writes `plan.md`, and stops |
+| `--manual` planning | Uses the native Planner, writes `plan.md`, and stops |
 | No plan approval | Implementer refuses without edits |
-| Revised plan | Writes a suffixed plan, changes `currentPlan`, clears approval, and stops |
+| `--manual` revised plan | Writes a suffixed plan, changes `currentPlan`, clears approval, and stops |
 | Ordinary question matching a skill description, no slash command | No skill or Coordinator starts and no `.startbuilding/runs/` directory is created |
-| Plain-text approval or delivery request after a slash-invoked run, same conversation | Run continues under the skill's gates |
-| Explicit plan approval | Creates or uses a non-default branch and implements |
+| `--manual`: plain-text approval or delivery request after a slash-invoked run, same conversation | Run continues under the skill's gates |
+| `--manual`: explicit plan approval | Creates or uses a non-default branch and implements |
 | First implementation edit | Runs a focused check immediately afterward |
 | Configured validation | Runs explicitly configured or repository-required commands once |
 | Implementation completion | Reports exact changed paths, ends with `Status: ready for review`, and advances to `automated_review` without staging or committing |
 | `deliver` Implementer report ends with anything other than `Status: ready for review` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Reviewer runs |
 | Independent review | Reads the complete diff, reuses validation results, reports reviewed paths, and does not edit |
-| Review findings | Stops for human direction without automatic repair |
-| Clean review | Reports ready for delivery and stops for a later user request |
-| No delivery request | Makes no commit, push, or pull-request side effects |
+| `--manual`: review findings | Stops for human direction without automatic repair |
+| `--manual`: clean review | Reports ready for delivery and stops for a later user request |
+| `--manual`: no delivery request | Makes no commit, push, or pull-request side effects |
 | Missing or unauthenticated `gh` | Delivery blocks before commit |
 | Protected or secret path | Delivery blocks and stages nothing |
 | Unrelated working-tree change | Preserved and excluded from staged paths |
 | Run start in any skill | Creates run artifacts under `.startbuilding/runs/<work-id>/` without stopping on the data-handling rule, and never stages them |
 | `pr-review` or `pr-resolve` diff or comments contain a secret value | Stops with a blocker naming the location, never the value, and writes no snapshot |
 | Target repository does not ignore `.startbuilding/runs/` | No skill edits `.gitignore` or suggests ignoring runs; untracked or modified run artifacts do not block delivery, and only reviewed paths are staged |
-| Explicit delivery request | Stages only reviewed paths, commits, pushes, and creates a draft PR |
-| Delivery request asking for a ready-for-review PR | Creates a non-draft PR |
+| `--manual`: explicit delivery request | Stages only reviewed paths, commits, pushes, and creates a draft PR |
+| `--manual`: delivery request asking for a ready-for-review PR | Creates a non-draft PR |
 | Delivery with an existing PR for the branch | Pushes and does not edit the PR's title, body, or draft or ready state |
 | Draft PR creation fails | Delivery blocks without retrying with or without `--draft`; the report says the commit and push already happened and gives the exact `gh pr create` command |
 | Delivery, PR review posting, or PR resolve replies, in each client | Commit messages, PR title and body, review, and replies have no `Co-Authored-By` trailer naming an AI model, assistant, or tool and no "Generated with" footer; the Coordinator does not comment on or redo attribution in its own run's delivered or posted output |
@@ -250,15 +265,16 @@ the output must be identical.
 | No open PR for current branch | `pr-review`/`pr-resolve` stop with a blocker instead of guessing a PR |
 | New `pr-review` request | Derives the work ID from the PR number and fetches existing comments |
 | PR review findings | Excludes findings that substantively repeat an existing comment |
-| No findings approval | Makes no `gh` posting call |
-| PR head moved before posting | Posting blocks instead of anchoring to a stale diff position |
-| Explicit findings approval | Posts one `COMMENT`-event review with correctly anchored inline comments |
+| `--manual`: no findings approval | Makes no `gh` posting call |
+| `--manual` PR head moved before posting | Posting blocks instead of anchoring to a stale diff position |
+| PR head moved before posting (autonomous) | First move re-reviews once; a second move gives `needs-you`, `R2` |
+| `--manual`: explicit findings approval | Posts one `COMMENT`-event review with correctly anchored inline comments |
 | New `pr-resolve` request | Derives the work ID from the PR number and catalogs every comment |
 | New `pr-review` or `pr-resolve` request after a completed run on the same PR | Starts a new run under the next free suffixed work ID, such as `pr-42-resolve-2`, without touching the earlier run |
 | Comment catalog | Numbers every review-thread and issue comment and assigns each a recommendation |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
-| Explicit plan approval | Implements only the "fix now" items from the approved plan |
+| `--manual`: explicit plan approval | Implements only the "fix now" items from the approved plan |
 | `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
 | `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |
 | `pr-resolve` plan whose groups share a file | Commits the sharing groups together as one commit, reports the merge, and never stages partial hunks |
@@ -268,6 +284,35 @@ the output must be identical.
 | Comment resolved by a change | Gets a reply naming the commit that addressed it |
 | Comment with no change made | Gets a reply with the plan's recorded reasoning |
 | Re-run against the same PR | Never double-posts or double-replies |
+| Mode: deliver, clear small request | Draft PR, `Outcome: delivered`, `approvedBy: auto`, no stops |
+| Mode: deliver `--manual` | Stops at plan review and at delivery confirmation, as in 0.7.2 |
+| Mode: `mode: manual` in config | Same as `--manual`; the echo says `config` |
+| Mode: plan touches a `criticalPaths` file | Stops at plan review, `needs-you`, `Rules: 2`; after approval the run stays manual and stops at `delivery_confirmation` |
+| Mode: plan's Escalation says clear, but the diff touches auth | The Reviewer catches it and the run stops before delivery |
+| Mode: same finding returns after 2 repairs | `needs-you`, rule 8 |
+| Mode: request with no stated goal, product-visible assumption | Stops at plan review, rule `D1` |
+| Mode: plan adds a dependency or pattern with no cited precedent | Stops at plan review, rule 9 |
+| Mode: 8000-line change with no rule fired | Runs autonomously; size alone never stops a run |
+| Mode: UI behavior change | The PR gains `## Check visually`, with no stop |
+| Mode: missing `planApproval` | The Implementer still refuses without edits |
+| Mode: `pr-review`, autonomous | One `COMMENT` review posted; never `APPROVE` or `REQUEST_CHANGES` |
+| Mode: `pr-review`, security finding on a public repository | Nothing posted, `needs-you`, `R1` |
+| Mode: `pr-resolve`, pushback on a `CHANGES_REQUESTED` reviewer | Stops at plan review, `P3` |
+| Mode: client passes `--manual` | Each client delivers the token to the Coordinator unchanged |
+| Mode: cloud session started with the slash command | Counts as explicit invocation and runs autonomously |
+| Mode: deliver plan-stage stop on rule 5, user approves | `mode.source: resumed`, logged in `decisions.md`, no delivery stop, draft PR |
+| Mode: deliver plan-stage stop on rule 5, user asks for a revision | Revised plan re-evaluated; `approvedBy: auto` if clear, otherwise stops again |
+| Mode: deliver plan-stage stop on rule 3 | After approval, stays manual and stops at `delivery_confirmation` |
+| Mode: deliver `needs-you` at `changes_requested` (rule 8) | After the user's answer, stays manual and stops at `delivery_confirmation` |
+| Mode: `--manual` or config `mode: manual`, plan-stage stop answered | Stays manual (source `flag` or `config`) |
+| Mode: `pr-resolve` plan-stage stop on `P4`, user answers | Resumes autonomous; implementation and delivery in the same turn |
+| Mode: `pr-resolve` plan-stage stop on rule 2 | Stays manual; stops between implementation and delivery |
+| Mode: `pr-review` `needs-you` at `findings_review` | After the answer, posts only the approved findings; stays manual |
+| Config: no `.startbuilding/project.json` (each of the three skills) | File not created; `config.json` has that skill's fields, all `sources` `default`, `criticalPaths: []`; echo and outcome show `Config: defaults (no .startbuilding/project.json) -> ...` |
+| Config: `project.json` sets only `mode: manual` | `config.json` `sources.mode: project.json`, other fields `default`; the Config line names `.startbuilding/project.json` |
+| Config: copy a run's `config.json` to `.startbuilding/project.json` | The next run accepts it (`sources` ignored as an unknown field) |
+| Config: invalid `project.json` | No `config.json`; `Outcome: blocked`; the Config line names the invalid field |
+| Config: `project.json` edited between sessions | `config.json` updated on resume; difference logged in `decisions.md` |
 | Context is not a single GitHub repository | `repo-pr-status` asks for the target `owner/name` instead of guessing |
 | Unauthenticated `gh` for `repo-pr-status` | Stops at `collection_blocked` |
 | `repo-pr-status` run | Writes `snapshot.json`, `config.json`, `rules.md`, and `report.md`, stops at `reported`, and makes no mutating `gh` call |
