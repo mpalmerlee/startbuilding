@@ -211,7 +211,14 @@ ESCALATION_CORE_MARKERS = (
 ARTIFACT_CONTRACT_MARKERS = {
     "deliver": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
     "pr-resolve": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
-    "pr-review": ('"approvedBy"', "config.json", '"verdict"', '"stillOpenBlocking"'),
+    "pr-review": (
+        '"approvedBy"',
+        "config.json",
+        '"verdict"',
+        '"stillOpenBlocking"',
+        '"currentDiff"',
+        '"currentComments"',
+    ),
 }
 # Markers each skill's own rules (after the shared core) must carry.
 ESCALATION_SKILL_MARKERS = {
@@ -233,6 +240,8 @@ WORKFLOW_STAGE_MARKERS = {
         "The counts cover the whole findings artifact",
         "set the stage to `reviewing`",
         "A resumed run starts the check over",
+        "update `pullRequest.headSha`, `currentDiff`, and `currentComments`",
+        "the snapshot at `currentComments`",
     ),
 }
 

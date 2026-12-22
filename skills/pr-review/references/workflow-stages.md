@@ -50,7 +50,8 @@ review ID, author, and state. Fetch every page of `reviews`, `reviewThreads`, an
 `comments`, by following `pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false,
 before marking any thread.
 A fetch failure is an intake failure, never a partial snapshot. The Reviewer has no shell access and
-reads only what is persisted here. Set stage `reviewing`.
+reads only what is persisted here. Set `currentDiff` and `currentComments` to them. Set stage
+`reviewing`.
 
 ## Verdict check
 
@@ -68,15 +69,16 @@ and the re-review after a moved head. Each artifact gets its own verdict.
    cover the whole findings artifact with the Reviewer's severities, including findings that the
    10-finding cap or a manual approval leaves unposted or relabels.
 4. If the second artifact still fails step 2, leave `verdict` `null` and set the stage to
-   `reviewing`, from whichever stage the check ran in, so a resume invokes the Reviewer again. A
-   resumed run starts the check over: the Reviewing invocation plus one retry, before the next
-   stop. In autonomous mode, write a `blocked` outcome and stop. In manual mode, stop and report
-   the blocker and the artifact path to the user, without writing `outcome.md`.
+   `reviewing`, from whichever stage the check ran in, so a resume invokes the Reviewer again on
+   `currentDiff` and `currentComments`. A resumed run starts the check over: the Reviewing
+   invocation plus one retry, before the next stop. In autonomous mode, write a `blocked` outcome
+   and stop. In manual mode, stop and report the blocker and the artifact path to the user, without
+   writing `outcome.md`.
 
 ## Reviewing
 
-Invoke the native Reviewer with the persisted diff, the pull request description, repository
-instructions, and the persisted existing-comment snapshot. The Reviewer has no tool access beyond
+Invoke the native Reviewer with the diff at `currentDiff`, the pull request description, repository
+instructions, and the snapshot at `currentComments`. The Reviewer has no tool access beyond
 reading files: it cannot edit, execute, or fetch anything itself. It must read every existing
 comment before drafting findings and drop any finding that substantively repeats one.
 
@@ -112,8 +114,9 @@ Never infer approval from silence or from approval recorded in another run.
 Re-fetch the pull request head SHA and compare it to the one recorded at intake. If it has moved,
 stop and require the findings to be reviewed again before posting, since inline diff positions are
 anchored to a specific commit. In autonomous mode, on the first move re-fetch the diff and comments
-into `diff-2.patch` and `existing-comments-2.md`, update `pullRequest.headSha`, review again, and
-set `autoReReviews` to 1. The new findings artifact clears the earlier approval, goes through the
+into `diff-2.patch` and `existing-comments-2.md`, update `pullRequest.headSha`, `currentDiff`,
+and `currentComments`, review again, and set `autoReReviews` to 1. The new findings artifact clears
+the earlier approval, goes through the
 [verdict check](#verdict-check), then through the autonomous evaluation under Reviewing again,
 including the escalation check and the 10-finding cap. On a second move, write a `needs-you` outcome
 (`R2`) and stop; the run stays manual.

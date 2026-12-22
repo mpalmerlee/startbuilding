@@ -43,6 +43,8 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
     "headSha": "0000000000000000000000000000000000000000"
   },
   "stage": "intake",
+  "currentDiff": null,
+  "currentComments": null,
   "currentFindings": null,
   "currentOutcome": null,
   "approvedFindings": null,
@@ -62,6 +64,11 @@ not traverse outside the repository.
 merge" | "changes needed", "high": 0, "medium": 0, "low": 0, "nit": 0, "stillOpenBlocking": 0}`,
 or `null` before one exists. The verdict check in [workflow-stages.md](./workflow-stages.md)
 resets it for every persisted findings artifact and leaves it `null` when the check fails.
+
+`currentDiff` and `currentComments` name the diff and existing-comment snapshot the Reviewer
+reads: `diff.patch` and `existing-comments.md` from intake, then `diff-2.patch` and
+`existing-comments-2.md` after the re-fetch for a moved head. A state without them, from a run
+before 0.9.0, uses `diff.patch` and `existing-comments.md`.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
 `mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
