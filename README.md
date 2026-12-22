@@ -191,14 +191,16 @@ still has, with a severity of its own, without posting it again. The outcome blo
 
 ```text
 Verdict: ready to merge | changes needed | none
-Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking
+Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking | none
 ```
 
 The verdict is `ready to merge` when no new finding and no still-open comment is `high` or
 `medium`. It judges the diff and its comments only. CI checks, merge conflicts, and required
 approvals are not part of it, and a verdict never approves or marks the PR ready. A `changes
 needed` verdict is not a stop: the run still posts and ends `delivered`. An orchestrator that loops
-review and resolve rounds can read the verdict to decide when to stop.
+review and resolve rounds can read the verdict to decide when to stop. The lines read `none` when
+the run has no verdict, such as before a findings artifact exists or after a failed verdict check.
+The posted review body starts with the same `Verdict:` and `Findings:` lines.
 
 Each run is stored locally under a work ID derived from the pull request number. A later run on
 the same pull request gets the next free numeric suffix, such as `pr-<number>-review-2`:

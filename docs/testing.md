@@ -309,7 +309,11 @@ the output must be identical.
 | Severity: unresolved earlier comment on a bug the head still has, replied to but not fixed | Not posted again; listed under `## Still-open existing comments`; `Verdict: changes needed`, `1 still-open blocking` |
 | Severity: unresolved earlier comment the head now fixes | Not still open; does not affect the verdict |
 | Severity: more than 10 findings | Top 10 by severity posted; the `Findings:` counts include the unposted ones |
-| Severity: Reviewer's `Verdict:` line disagrees with its own severities | Coordinator's recount wins, logged in `decisions.md` |
+| Severity: Reviewer's `Verdict:` line disagrees with its own severities | Coordinator's recount wins, logged in `decisions.md`; the posted review body's `Verdict:` and `Findings:` lines match `state.json` `verdict` |
+| Severity: verdict check fails twice in autonomous mode | `Outcome: blocked` with `Verdict: none` and `Findings: none` |
+| Severity: verdict check fails twice in manual mode | The run stops with the blocker and artifact path, no `outcome.md`, stage `reviewing` |
+| Severity: manual revision request for new findings | A new `state.json` `verdict` for the suffixed findings artifact |
+| Severity: PR with more than 100 review threads | Every thread is in `existing-comments.md`, marked `resolved` or `unresolved` |
 | Severity: `pr-review` stops on `R1` | Nothing posted; `needs-you`; the outcome still has `Verdict:` and `Findings:` lines |
 | Mode: `deliver` autonomous, clean review after the 2nd repair round | Delivered |
 | Mode: rule 1 or rule 5 stop | The `Recommendation` shows the assumed decision |

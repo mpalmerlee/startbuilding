@@ -15,8 +15,11 @@ All notable changes to StartBuilding are documented in this file.
 - `pr-review` ends with a verdict, `ready to merge` or `changes needed`, which the Coordinator
   recounts from the severities and records in `state.json` `verdict`. Its outcome block adds
   `Verdict:` and `Findings:` lines after `PR:`. The verdict ignores CI, conflicts, and approvals,
-  never fires an escalation rule, and never approves the pull request. A no-findings review
-  states the verdict.
+  never fires an escalation rule, and never approves the pull request. The posted review starts
+  with the Coordinator's `Verdict:` and `Findings:` lines, also on a no-findings review. The lines
+  read `Verdict: none` and `Findings: none` when the run has no verdict. The Coordinator recomputes
+  the verdict for every findings artifact, and a verdict check that fails twice stops the run.
+- `pr-review` intake fetches every page of review threads and thread comments.
 - `scripts/validate.py` checks the severity levels, the verdict sections, and the outcome lines.
 
 ## 0.8.0 - 2026-12-19
