@@ -26,8 +26,9 @@ and line as an inline comment on that file and line; fold every other approved f
 review's top-level body. Never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close, or edit
 the pull request's title, description, or labels.
 
-If the approved scope reports `No findings.`, submit exactly one `COMMENT` review whose body
-states that the review found no issues. Never use `APPROVE`.
+Post each comment body as written, including its severity label. If the approved scope reports
+`No findings.`, submit exactly one `COMMENT` review whose body states that the review found no new
+issues and gives the `verdict` recorded in `state.json`. Never use `APPROVE`.
 
 Write the review and every comment with no AI attribution.
 Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no

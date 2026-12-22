@@ -43,7 +43,9 @@ as `Visibility:`.
 Fetch the pull request diff (`gh pr diff` or `git diff <base>...<head>`) and every existing comment
 on the pull request, including review-thread comments (resolved or not) and plain conversation
 comments, and persist both as plain files (`diff.patch` and `existing-comments.md`) in the run
-directory. The Reviewer has no shell access and reads only what is persisted here. Set stage
+directory. Mark each review thread in `existing-comments.md` as `resolved` or `unresolved`, from its
+`isResolved` field (`gh api graphql`, `reviewThreads`), so the Reviewer can tell which concerns are
+still open. The Reviewer has no shell access and reads only what is persisted here. Set stage
 `reviewing`.
 
 ## Reviewing
@@ -56,14 +58,24 @@ comment before drafting findings and drop any finding that substantively repeats
 Persist the exact result to the next findings artifact, set `currentFindings`, and set stage
 `findings_review`.
 
+Check the verdict. Every finding and every still-open comment must carry one of the four
+severities, and the `## Verdict` section must be present. If either is missing, invoke the Reviewer
+once more and persist a suffixed findings artifact; if it is still missing, write a `blocked`
+outcome and stop. Count the `high`, `medium`, `low`, and `nit` findings and the still-open `high`
+or `medium` comments yourself. The verdict is `ready to merge` when both blocking counts are zero,
+and `changes needed` otherwise. Record it in `state.json` `verdict`. When it differs from the
+Reviewer's `Verdict:` line, use your own and log the difference in `decisions.md`. The counts
+include findings the 10-finding cap leaves unposted.
+
 - In manual mode, stop. Tell the user the artifact path and ask which findings to post.
 - In autonomous mode, evaluate the Reviewer's `## Escalation` section and rule `R1`. If any rule
   fired, post nothing, write a `needs-you` outcome, set `mode` to manual with source `escalation`
   and the fired `rules`, and stop at `findings_review`. The run then stays manual: the user's
-  answer is the findings approval. Otherwise approve the top 10 findings by severity with
-  `approvedBy: "auto"`, log the cap and any dropped findings in `decisions.md`, set stage
-  `posting`, and continue in the same turn. If the findings artifact reports `No findings.`, the
-  approved scope is empty and the Commenter posts the no-findings review described under Posting.
+  answer is the findings approval. Otherwise approve the top 10 findings by severity, `high`
+  first, with `approvedBy: "auto"`, log the cap and any dropped findings in `decisions.md`, set
+  stage `posting`, and continue in the same turn. If the findings artifact reports
+  `No findings.`, the approved scope is empty and the Commenter posts the no-findings review
+  described under Posting.
 
 ## Findings review
 
@@ -95,8 +107,9 @@ review's top-level body. It must never use `APPROVE` or `REQUEST_CHANGES`, and n
 or edit the pull request's title, description, or labels.
 
 If the current findings artifact reports `No findings.`, the Commenter submits exactly one
-`COMMENT` review whose body states that the review found no issues, and never `APPROVE`. In
-autonomous mode `outcome.md` reports this as `delivered`.
+`COMMENT` review whose body states that the review found no new issues and gives the verdict, and
+never `APPROVE`. The verdict can still be `changes needed` when a blocking existing comment is
+still open. In autonomous mode `outcome.md` reports this as `delivered`.
 
 Persist the exact result to `posted.md`, record the posted comment IDs and URLs in `state.json`,
 and set stage `posted` or `posting_blocked`. In autonomous mode, also write `outcome.md`, where

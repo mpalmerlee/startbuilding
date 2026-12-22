@@ -211,7 +211,15 @@ ESCALATION_CORE_MARKERS = (
 ARTIFACT_CONTRACT_MARKERS = {
     "deliver": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
     "pr-resolve": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
-    "pr-review": ('"approvedBy"', "config.json"),
+    "pr-review": ('"approvedBy"', "config.json", '"verdict"'),
+}
+# Markers each skill's own rules (after the shared core) must carry.
+ESCALATION_SKILL_MARKERS = {
+    "skills/pr-review/references/escalation.md": (
+        "Verdict: ready to merge | changes needed | none",
+        "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking",
+        "`high` and `medium`\n  block merging",
+    ),
 }
 
 
@@ -326,8 +334,20 @@ GRAPHS = {
         },
         "contract_markers": {
             "pr-review-coordinator": MODE_MARKERS,
-            "pr-reviewer": ("Status: findings ready", "## Escalation"),
+            "pr-reviewer": (
+                "Status: findings ready",
+                "## Escalation",
+                "`high`, blocking",
+                "`medium`, blocking",
+                "`low`, not blocking",
+                "`nit`, not blocking",
+                "## Still-open existing comments",
+                "## Verdict",
+                "Verdict: ready to merge | changes needed",
+                "Still open: <n> blocking",
+            ),
             "pr-commenter": (
+                "including its severity label",
                 "gh auth status",
                 "REQUEST_CHANGES",
                 "Status: posted",
@@ -553,6 +573,12 @@ class Validation:
                 texts[relative_path] = path.read_text(encoding="utf-8")
         for error in escalation_core_errors(texts):
             self.fail(f"Escalation rules: {error}")
+        for relative_path, markers in ESCALATION_SKILL_MARKERS.items():
+            text = texts.get(relative_path, "")
+            tail = text.split(ESCALATION_END, 1)[1] if ESCALATION_END in text else ""
+            for marker in markers:
+                if marker not in tail:
+                    self.fail(f"{relative_path} skill rules are missing marker: {marker}")
         for skill_name, markers in ARTIFACT_CONTRACT_MARKERS.items():
             path = self.require_file(f"skills/{skill_name}/references/artifact-contract.md")
             text = path.read_text(encoding="utf-8") if path.is_file() else ""

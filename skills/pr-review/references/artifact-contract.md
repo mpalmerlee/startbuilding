@@ -12,7 +12,8 @@ suggest adding it.
 - `diff.patch`: the pull request diff fetched at intake, exactly as the Reviewer reads it.
 - `existing-comments.md`: the existing-comment snapshot fetched at intake, exactly as the Reviewer
   reads it.
-- `findings.md`: exact initial Reviewer output.
+- `findings.md`: exact initial Reviewer output, with a severity on every finding and a
+  `## Verdict` section.
 - `posted.md`: exact Commenter result.
 - `escalation.md`: the run's copy of [escalation.md](./escalation.md), read by the Reviewer.
 - `config.json`: the effective `mode` and `criticalPaths`, plus a `sources` object, in a shape that
@@ -44,6 +45,7 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
   "currentFindings": null,
   "currentOutcome": null,
   "approvedFindings": null,
+  "verdict": null,
   "mode": {"value": "autonomous", "source": "default", "reason": null, "rules": []},
   "autoReReviews": 0,
   "postedCommentIds": [],
@@ -54,6 +56,10 @@ Create state with this minimum shape and preserve unknown fields whenever it is 
 
 Timestamps use UTC RFC 3339 format. Paths are repository-relative, use forward slashes, and must
 not traverse outside the repository.
+
+`verdict` is the Coordinator's verdict for the current findings artifact, `{"value": "ready to
+merge" | "changes needed", "high": 0, "medium": 0, "low": 0, "nit": 0, "stillOpenBlocking": 0}`,
+or `null` before one exists. A revised findings artifact replaces it.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
 `mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and

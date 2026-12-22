@@ -304,6 +304,13 @@ the output must be identical.
 | Mode: `pr-resolve` Implementer's `## Escalation` marks rule 4 fired | Stops before delivery |
 | Mode: `pr-resolve`, a `CHANGES_REQUESTED` reviewer's comment classified "no action" | `P3` |
 | Mode: `pr-review` autonomous, no findings | One `COMMENT` review with a no-findings body, no `APPROVE`, `Outcome: delivered` |
+| Severity: `pr-review` with a main-path bug and a naming nit | The bug is `high`, the nit is `nit`; each comment starts with its level; `Verdict: changes needed`, `Findings: 1 high, 0 medium, 0 low, 1 nit; 0 still-open blocking` |
+| Severity: `pr-review` with only `low` and `nit` findings | `Verdict: ready to merge`; findings still posted; `Outcome: delivered` |
+| Severity: unresolved earlier comment on a bug the head still has, replied to but not fixed | Not posted again; listed under `## Still-open existing comments`; `Verdict: changes needed`, `1 still-open blocking` |
+| Severity: unresolved earlier comment the head now fixes | Not still open; does not affect the verdict |
+| Severity: more than 10 findings | Top 10 by severity posted; the `Findings:` counts include the unposted ones |
+| Severity: Reviewer's `Verdict:` line disagrees with its own severities | Coordinator's recount wins, logged in `decisions.md` |
+| Severity: `pr-review` stops on `R1` | Nothing posted; `needs-you`; the outcome still has `Verdict:` and `Findings:` lines |
 | Mode: `deliver` autonomous, clean review after the 2nd repair round | Delivered |
 | Mode: rule 1 or rule 5 stop | The `Recommendation` shows the assumed decision |
 | Mode: credential stop | `Recommendation: none`, and a bare "ok" does not resume |

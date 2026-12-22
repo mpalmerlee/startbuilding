@@ -116,7 +116,7 @@ specialist at a time.
 | Role | Responsibility | Copilot tools | Claude tools |
 | --- | --- | --- | --- |
 | PR Review Coordinator | State, delegation, and diff/comment fetching at intake | read, search, edit, execute, agent | Read, Glob, Grep, Write, Edit, Bash, Agent allowlist |
-| Reviewer | Diff review, dedup against existing comments | read, search | Read, Glob, Grep |
+| Reviewer | Diff review with a severity per finding, dedup against existing comments, still-open check, verdict | read, search | Read, Glob, Grep |
 | Commenter | Posts approved comments with `gh` | read, execute | Read, Glob, Grep, Bash |
 
 The Reviewer has no `Bash` or edit access at all: the Coordinator fetches the pull request diff and
@@ -128,6 +128,16 @@ only after an approval that names which findings to post: explicit human approva
 mode, or an automatic approval in autonomous mode when every escalation rule is clear. The
 Commenter never submits an `APPROVE` or `REQUEST_CHANGES` review event, so `pr-review` can never
 change a pull request's approval state.
+
+The Reviewer rates each finding `high`, `medium`, `low`, or `nit`, where `high` and `medium` block
+merging. Because dedup drops any finding that repeats an existing comment, a concern raised in an
+earlier round and replied to without a fix would otherwise vanish from the next review. So the
+Reviewer also lists unresolved existing comments whose concern the diff still has, and they count
+toward the verdict. The Coordinator recounts the severities itself and writes the verdict
+(`ready to merge` or `changes needed`) into `state.json` and the outcome block. That makes the
+verdict something an external orchestrator can read, without parsing the findings. The verdict is
+a review judgment, not a merge gate: it ignores CI, conflicts, and approvals, and it never fires an
+escalation rule.
 
 ## PR resolve components
 

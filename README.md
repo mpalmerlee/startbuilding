@@ -12,8 +12,8 @@ skill graphs:
 - `research`: investigates a technical question, gathers and critiques evidence, and synthesizes a
   recommendation for your review.
 - `pr-review`: reviews the diff of the pull request for your current branch, skips anything
-  already flagged on that PR, and posts its findings as one review, or only the comments you
-  approve with `--manual`.
+  already flagged on that PR, rates each finding by severity, says whether anything blocks the
+  merge, and posts its findings as one review, or only the comments you approve with `--manual`.
 - `pr-resolve`: catalogs and numbers every comment on the pull request for your current branch,
   plans the fixes, implements them once the plan is approved, and replies to each comment once
   it's addressed.
@@ -93,7 +93,7 @@ An autonomous run stops and asks you when any of these is true:
   reviewer who requested changes, a question only the author can answer, or an implementation that
   changes paths outside its plan.
 
-Size alone never stops a run. `pr-review` posts at most the top 10 findings.
+Size alone never stops a run. `pr-review` posts at most the top 10 findings by severity.
 
 Every autonomous run ends with an outcome block, also written to `outcome.md` in the run directory:
 
@@ -173,6 +173,32 @@ instead when an escalation rule fires. Before posting, it re-checks the pull req
 against the one the findings were produced against. In manual mode it blocks instead of posting
 against a diff that has since moved. By default it re-reviews once automatically on the first
 move, and stops if the head moves again.
+
+Every finding gets one severity. The levels answer one question: can the pull request merge while
+the finding stays open?
+
+| Severity | Blocks merging | Meaning |
+| --- | --- | --- |
+| `high` | yes | Merging would break something: a main-path bug, data loss, a security hole, a broken build or check, or a regression |
+| `medium` | yes | A real defect or gap that belongs in this PR: an edge-case or error-path bug, missing tests for changed behavior, or a design problem that is costly to change later |
+| `low` | no | A real improvement that is safe to merge without and can follow later |
+| `nit` | no | Style, naming, wording, or preference, with no effect on behavior |
+
+Each posted comment starts with its level, such as `**medium (blocking):**`. The Reviewer also
+checks the PR's unresolved existing comments, and counts each one whose concern the current diff
+still has, with a severity of its own, without posting it again. The outcome block of a
+`pr-review` run then has two more lines after `PR:`:
+
+```text
+Verdict: ready to merge | changes needed | none
+Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking
+```
+
+The verdict is `ready to merge` when no new finding and no still-open comment is `high` or
+`medium`. It judges the diff and its comments only. CI checks, merge conflicts, and required
+approvals are not part of it, and a verdict never approves or marks the PR ready. A `changes
+needed` verdict is not a stop: the run still posts and ends `delivered`. An orchestrator that loops
+review and resolve rounds can read the verdict to decide when to stop.
 
 Each run is stored locally under a work ID derived from the pull request number. A later run on
 the same pull request gets the next free numeric suffix, such as `pr-<number>-review-2`:

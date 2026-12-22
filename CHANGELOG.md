@@ -2,6 +2,23 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.9.0 - 2026-12-21
+
+### Changed
+
+- `pr-review` rates every finding `high`, `medium`, `low`, or `nit`, ordered from `high` down.
+  `high` and `medium` block merging; `low` and `nit` do not. Each posted comment starts with its
+  level, such as `**medium (blocking):**`, and the 10-finding cap keeps the most severe.
+- The `pr-review` Reviewer also lists unresolved existing comments whose concern the current diff
+  still has, under `## Still-open existing comments`, with a severity each, and does not post them
+  again. Intake marks each review thread `resolved` or `unresolved`.
+- `pr-review` ends with a verdict, `ready to merge` or `changes needed`, which the Coordinator
+  recounts from the severities and records in `state.json` `verdict`. Its outcome block adds
+  `Verdict:` and `Findings:` lines after `PR:`. The verdict ignores CI, conflicts, and approvals,
+  never fires an escalation rule, and never approves the pull request. A no-findings review
+  states the verdict.
+- `scripts/validate.py` checks the severity levels, the verdict sections, and the outcome lines.
+
 ## 0.8.0 - 2026-12-19
 
 ### Changed
