@@ -10,8 +10,9 @@ suggest adding it.
 
 - `request.md`: the pull request identity, URL, branch names, and head SHA at intake.
 - `diff.patch`: the pull request diff fetched at intake, exactly as the Reviewer reads it.
-- `existing-comments.md`: the existing-comment snapshot fetched at intake, with every review
-  thread marked `resolved` or `unresolved`, exactly as the Reviewer reads it.
+- `existing-comments.md`: the existing-comment snapshot fetched at intake, including top-level
+  review bodies, with every review thread marked `resolved` or `unresolved`, exactly as the
+  Reviewer reads it.
 - `findings.md`: exact initial Reviewer output, with a severity on every finding and a
   `## Verdict` section.
 - `posted.md`: exact Commenter result.

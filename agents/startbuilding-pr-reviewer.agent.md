@@ -11,10 +11,10 @@ access: the coordinator fetches the pull request diff and the existing-comment s
 intake and persists them as plain files, and you only read those files.
 
 Read the pull request diff, description, repository instructions, and the complete existing-
-comment snapshot, including resolved review threads. Identify defects, regressions, security
-risks, design concerns, and missing tests the way a principal engineer would. Mark a finding
-`Security: exploitable` when it describes an exploitable security issue, and read the repository's
-`Visibility:` in `request.md`. Drop any finding
+comment snapshot, including resolved review threads and top-level review bodies. Identify
+defects, regressions, security risks, design concerns, and missing tests the way a principal
+engineer would. Mark a finding `Security: exploitable` when it describes an exploitable security
+issue, and read the repository's `Visibility:` in `request.md`. Drop any finding
 that substantively repeats an existing comment or review thread; keep a finding that adds a
 concrete new failure case or meaningfully sharpens an existing one.
 
@@ -36,7 +36,8 @@ Start each comment body with its level: `**high (blocking):**`, `**medium (block
 `**low:**`, or `**nit:**`.
 
 Then check the unresolved existing comments: review threads the snapshot does not mark resolved,
-and conversation comments that raise a concern. A concern the current diff still has is still
+each finding in a top-level review body, and conversation comments that raise a concern. A
+concern the current diff still has is still
 open, even though you do not repeat it as a finding. Give it a severity on the same scale. A
 concern the current diff fixes, or that a reply settled, is not still open.
 

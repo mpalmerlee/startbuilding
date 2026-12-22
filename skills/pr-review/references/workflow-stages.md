@@ -41,12 +41,14 @@ Record the pull request identity, URL, base and head branch names, head SHA, and
 visibility in `request.md`. Get the visibility with `gh repo view --json visibility` and record it
 as `Visibility:`.
 Fetch the pull request diff (`gh pr diff` or `git diff <base>...<head>`) and every existing comment
-on the pull request, including review-thread comments (resolved or not) and plain conversation
-comments, and persist both as plain files (`diff.patch` and `existing-comments.md`) in the run
-directory. Mark each review thread in `existing-comments.md` as `resolved` or `unresolved`, from its
-`isResolved` field (`gh api graphql`, `reviewThreads`), so the Reviewer can tell which concerns are
-still open. Fetch every page of `reviewThreads`, and of each thread's `comments`, by following
-`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false, before marking any thread.
+on the pull request, including review-thread comments (resolved or not), top-level review bodies,
+and plain conversation comments, and persist both as plain files (`diff.patch` and
+`existing-comments.md`) in the run directory. Mark each review thread in `existing-comments.md` as
+`resolved` or `unresolved`, from its `isResolved` field (`gh api graphql`, `reviewThreads`), so the
+Reviewer can tell which concerns are still open. Record each review body (`reviews`) with its
+review ID, author, and state. Fetch every page of `reviews`, `reviewThreads`, and each thread's
+`comments`, by following `pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false,
+before marking any thread.
 A fetch failure is an intake failure, never a partial snapshot. The Reviewer has no shell access and
 reads only what is persisted here. Set stage `reviewing`.
 
@@ -63,11 +65,13 @@ and the re-review after a moved head. Each artifact gets its own verdict.
    comments yourself. The verdict is `ready to merge` when both blocking counts are zero, and
    `changes needed` otherwise. Record it in `state.json` `verdict`. When it differs from the
    Reviewer's `Verdict:` line, use your own and log the difference in `decisions.md`. The counts
-   include findings the 10-finding cap leaves unposted.
-4. If the second artifact still fails step 2, leave `verdict` `null` and the stage `reviewing`,
-   so a resume invokes the Reviewer again. In autonomous mode, write a `blocked` outcome and stop.
-   In manual mode, stop and report the blocker and the artifact path to the user, without writing
-   `outcome.md`.
+   cover the whole findings artifact with the Reviewer's severities, including findings that the
+   10-finding cap or a manual approval leaves unposted or relabels.
+4. If the second artifact still fails step 2, leave `verdict` `null` and set the stage to
+   `reviewing`, from whichever stage the check ran in, so a resume invokes the Reviewer again. A
+   resumed run starts the check over: the Reviewing invocation plus one retry, before the next
+   stop. In autonomous mode, write a `blocked` outcome and stop. In manual mode, stop and report
+   the blocker and the artifact path to the user, without writing `outcome.md`.
 
 ## Reviewing
 
@@ -98,7 +102,8 @@ with any edits.
   artifact, update `currentFindings`, run the [verdict check](#verdict-check), and stop again at
   `findings_review`.
 - If the human approves a set of findings, record exactly that set, including edits, as the
-  approved posting scope, and set stage `posting`.
+  approved posting scope, and set stage `posting`. The approval does not change `state.json`
+  `verdict`. To change the verdict, request revised findings, which get their own verdict check.
 
 Never infer approval from silence or from approval recorded in another run.
 

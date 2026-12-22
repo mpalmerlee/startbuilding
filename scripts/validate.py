@@ -229,6 +229,10 @@ WORKFLOW_STAGE_MARKERS = {
         "Record it in `state.json` `verdict`",
         "without writing `outcome.md`",
         "`pageInfo.endCursor`",
+        "top-level review bodies",
+        "The counts cover the whole findings artifact",
+        "set the stage to `reviewing`",
+        "A resumed run starts the check over",
     ),
 }
 
@@ -352,6 +356,7 @@ GRAPHS = {
                 "`low`, not blocking",
                 "`nit`, not blocking",
                 "## Still-open existing comments",
+                "each finding in a top-level review body",
                 "## Verdict",
                 "Verdict: ready to merge | changes needed",
                 "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking",
