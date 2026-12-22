@@ -52,18 +52,18 @@ Return Markdown in this order:
    `Severity:`, and why the current diff still has the concern. Write `None.` when there are none.
 4. `## Considered existing comments` with a count and a one-line description of how dedup was
    applied.
-5. `## Verdict` with exactly these three lines:
+5. `## Verdict` with exactly these two lines:
 
    ```text
    Verdict: ready to merge | changes needed
-   Findings: <n> high, <n> medium, <n> low, <n> nit
-   Still open: <n> blocking
+   Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking
    ```
 
    The verdict is `ready to merge` only when no finding and no still-open comment is `high` or
    `medium`. It judges the diff and its comments only, not checks, conflicts, or approvals.
 6. `## Suggested review summary` containing the top-level body text for the eventual PR review.
-   It starts with the `Verdict:` line and the finding counts.
+   It contains no `Verdict:` or `Findings:` line, because the Commenter adds them from
+   `state.json`.
 7. `## Open questions`
 8. `## Escalation`, which marks every rule in `escalation.md` (read from the run directory) as
    `fired` or `clear` by its ID, with one line of evidence.

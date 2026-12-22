@@ -134,13 +134,14 @@ artifact, so a bare "ok" approves nothing.
 
   ```text
   Verdict: ready to merge | changes needed | none
-  Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking
+  Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking | none
   ```
 
-  The values are the Coordinator's verdict and counts for the current findings artifact, also on a
-  `needs-you` or `blocked` outcome. Before any findings artifact exists, or when `state.json` has
-  no `verdict` (a run from before 0.9.0), the lines are `Verdict: none` and `Findings: none`. The
-  verdict judges the diff and its comments only, not checks, conflicts, or approvals.
+  The values come from `state.json` `verdict` on every outcome, including `needs-you` and
+  `blocked`. When `verdict` is `null` or missing, for whatever reason (no findings artifact yet, a
+  failed verdict check, or a run from before 0.9.0), the lines are `Verdict: none` and
+  `Findings: none`. The verdict judges the diff and its comments only, not checks, conflicts, or
+  approvals.
 - **Checks that do not apply.** pr-review has no plan and makes no local edits, so the
   deterministic `criticalPaths` check and the rule 7 working-tree check do not apply to it.
   `criticalPaths` stays in `config.json` only for symmetry with the other skills.

@@ -10,8 +10,8 @@ suggest adding it.
 
 - `request.md`: the pull request identity, URL, branch names, and head SHA at intake.
 - `diff.patch`: the pull request diff fetched at intake, exactly as the Reviewer reads it.
-- `existing-comments.md`: the existing-comment snapshot fetched at intake, exactly as the Reviewer
-  reads it.
+- `existing-comments.md`: the existing-comment snapshot fetched at intake, with every review
+  thread marked `resolved` or `unresolved`, exactly as the Reviewer reads it.
 - `findings.md`: exact initial Reviewer output, with a severity on every finding and a
   `## Verdict` section.
 - `posted.md`: exact Commenter result.
@@ -59,7 +59,8 @@ not traverse outside the repository.
 
 `verdict` is the Coordinator's verdict for the current findings artifact, `{"value": "ready to
 merge" | "changes needed", "high": 0, "medium": 0, "low": 0, "nit": 0, "stillOpenBlocking": 0}`,
-or `null` before one exists. A revised findings artifact replaces it.
+or `null` before one exists. The verdict check in [workflow-stages.md](./workflow-stages.md)
+resets it for every persisted findings artifact and leaves it `null` when the check fails.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
 `mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and

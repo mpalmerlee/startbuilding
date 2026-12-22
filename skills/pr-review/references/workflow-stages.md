@@ -45,8 +45,29 @@ on the pull request, including review-thread comments (resolved or not) and plai
 comments, and persist both as plain files (`diff.patch` and `existing-comments.md`) in the run
 directory. Mark each review thread in `existing-comments.md` as `resolved` or `unresolved`, from its
 `isResolved` field (`gh api graphql`, `reviewThreads`), so the Reviewer can tell which concerns are
-still open. The Reviewer has no shell access and reads only what is persisted here. Set stage
-`reviewing`.
+still open. Fetch every page of `reviewThreads`, and of each thread's `comments`, by following
+`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false, before marking any thread.
+A fetch failure is an intake failure, never a partial snapshot. The Reviewer has no shell access and
+reads only what is persisted here. Set stage `reviewing`.
+
+## Verdict check
+
+Run this after every persisted findings artifact: the first one, a revision the user requested,
+and the re-review after a moved head. Each artifact gets its own verdict.
+
+1. Set `state.json` `verdict` to `null` first, so a stale verdict never survives.
+2. Every finding and every still-open comment must carry one of the four severities, and the
+   `## Verdict` section must be present. If either is missing, invoke the Reviewer once more and
+   persist a suffixed findings artifact, and set `currentFindings` to it.
+3. Count the `high`, `medium`, `low`, and `nit` findings and the still-open `high` or `medium`
+   comments yourself. The verdict is `ready to merge` when both blocking counts are zero, and
+   `changes needed` otherwise. Record it in `state.json` `verdict`. When it differs from the
+   Reviewer's `Verdict:` line, use your own and log the difference in `decisions.md`. The counts
+   include findings the 10-finding cap leaves unposted.
+4. If the second artifact still fails step 2, leave `verdict` `null` and the stage `reviewing`,
+   so a resume invokes the Reviewer again. In autonomous mode, write a `blocked` outcome and stop.
+   In manual mode, stop and report the blocker and the artifact path to the user, without writing
+   `outcome.md`.
 
 ## Reviewing
 
@@ -55,17 +76,8 @@ instructions, and the persisted existing-comment snapshot. The Reviewer has no t
 reading files: it cannot edit, execute, or fetch anything itself. It must read every existing
 comment before drafting findings and drop any finding that substantively repeats one.
 
-Persist the exact result to the next findings artifact, set `currentFindings`, and set stage
-`findings_review`.
-
-Check the verdict. Every finding and every still-open comment must carry one of the four
-severities, and the `## Verdict` section must be present. If either is missing, invoke the Reviewer
-once more and persist a suffixed findings artifact; if it is still missing, write a `blocked`
-outcome and stop. Count the `high`, `medium`, `low`, and `nit` findings and the still-open `high`
-or `medium` comments yourself. The verdict is `ready to merge` when both blocking counts are zero,
-and `changes needed` otherwise. Record it in `state.json` `verdict`. When it differs from the
-Reviewer's `Verdict:` line, use your own and log the difference in `decisions.md`. The counts
-include findings the 10-finding cap leaves unposted.
+Persist the exact result to the next findings artifact, set `currentFindings`, run the
+[verdict check](#verdict-check), then set stage `findings_review`.
 
 - In manual mode, stop. Tell the user the artifact path and ask which findings to post.
 - In autonomous mode, evaluate the Reviewer's `## Escalation` section and rule `R1`. If any rule
@@ -83,7 +95,8 @@ In manual mode, continue only after an explicit human response identifying which
 with any edits.
 
 - If the human requests revised findings, invoke the Reviewer again, persist a suffixed findings
-  artifact, update `currentFindings`, and stop again at `findings_review`.
+  artifact, update `currentFindings`, run the [verdict check](#verdict-check), and stop again at
+  `findings_review`.
 - If the human approves a set of findings, record exactly that set, including edits, as the
   approved posting scope, and set stage `posting`.
 
@@ -93,12 +106,12 @@ Never infer approval from silence or from approval recorded in another run.
 
 Re-fetch the pull request head SHA and compare it to the one recorded at intake. If it has moved,
 stop and require the findings to be reviewed again before posting, since inline diff positions are
-anchored to a specific commit. In autonomous mode, on the first move re-fetch the diff and
-comments into `diff-2.patch` and `existing-comments-2.md`, update `pullRequest.headSha`, review
-again, and set `autoReReviews` to 1. The new findings artifact clears the earlier approval and goes
-through the autonomous evaluation under Reviewing again, including the escalation check and the
-10-finding cap. On a second move, write a `needs-you` outcome (`R2`) and
-stop; the run stays manual.
+anchored to a specific commit. In autonomous mode, on the first move re-fetch the diff and comments
+into `diff-2.patch` and `existing-comments-2.md`, update `pullRequest.headSha`, review again, and
+set `autoReReviews` to 1. The new findings artifact clears the earlier approval, goes through the
+[verdict check](#verdict-check), then through the autonomous evaluation under Reviewing again,
+including the escalation check and the 10-finding cap. On a second move, write a `needs-you` outcome
+(`R2`) and stop; the run stays manual.
 
 Invoke the native Commenter with only the approved posting scope and the current head SHA. The
 Commenter posts one pull-request review with `event: COMMENT`, anchoring each finding that names a
@@ -106,10 +119,13 @@ concrete file and line as an inline comment, and folding any other approved find
 review's top-level body. It must never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close,
 or edit the pull request's title, description, or labels.
 
-If the current findings artifact reports `No findings.`, the Commenter submits exactly one
-`COMMENT` review whose body states that the review found no new issues and gives the verdict, and
-never `APPROVE`. The verdict can still be `changes needed` when a blocking existing comment is
-still open. In autonomous mode `outcome.md` reports this as `delivered`.
+The review's top-level body always starts with the `Verdict:` and `Findings:` lines built from
+`state.json` `verdict` in the outcome-block form. The Commenter adds them and drops any such line
+already in the approved summary, so the posted review carries the Coordinator's verdict, not the
+Reviewer's. If the current findings artifact reports `No findings.`, the Commenter submits exactly
+one `COMMENT` review whose body is those two lines followed by a statement that the review found
+no new issues, and never `APPROVE`. The verdict can still be `changes needed` when a blocking
+existing comment is still open. In autonomous mode `outcome.md` reports this as `delivered`.
 
 Persist the exact result to `posted.md`, record the posted comment IDs and URLs in `state.json`,
 and set stage `posted` or `posting_blocked`. In autonomous mode, also write `outcome.md`, where
