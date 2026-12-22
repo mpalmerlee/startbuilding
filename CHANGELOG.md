@@ -23,6 +23,8 @@ All notable changes to StartBuilding are documented in this file.
   counts cover the whole findings artifact.
 - `pr-review` intake fetches top-level review bodies and every page of reviews, review threads, and
   thread comments.
+- `pr-review` `state.json` records `currentDiff` and `currentComments`, so a run resumed after a
+  moved-head re-review reads the new head's diff and comments.
 - `scripts/validate.py` checks the severity levels, the verdict sections, and the outcome lines.
 
 ## 0.8.0 - 2026-12-19

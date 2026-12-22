@@ -314,6 +314,7 @@ the output must be identical.
 | Severity: verdict check fails twice in autonomous mode | `Outcome: blocked` with `Verdict: none` and `Findings: none` |
 | Severity: verdict check fails twice in manual mode | The run stops with the blocker and artifact path, no `outcome.md`, stage `reviewing` |
 | Severity: `--manual` approval of a subset, or with a severity label edited | Posted `Verdict:` and `Findings:` lines match `state.json` `verdict` for the whole findings artifact, unchanged by the approval |
+| Severity: verdict check fails twice after the moved-head re-review, then the run resumes | The Reviewer reads `diff-2.patch` and `existing-comments-2.md` through `currentDiff` and `currentComments`, not the intake files |
 | Severity: manual revision request for new findings | A new `state.json` `verdict` for the suffixed findings artifact |
 | Severity: PR with more than 100 review threads | Every thread is in `existing-comments.md`, marked `resolved` or `unresolved` |
 | Severity: `pr-review` stops on `R1` | Nothing posted; `needs-you`; the outcome still has `Verdict:` and `Findings:` lines |
