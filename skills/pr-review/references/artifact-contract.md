@@ -99,7 +99,11 @@ next transition.
 
 ## Data handling
 
-Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
+Never store credentials, tokens, secret values, runtime environment-file contents, or unrelated chat text.
+Include tracked example templates such as `.env.example` in the full diff when their hunks contain
+only documentation, placeholders, or non-secret defaults. Check both the diff (including removed
+and context lines) and comments before writing either snapshot. If either contains prohibited
+data, stop and report only its location; do not write a partial or redacted snapshot.
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
 

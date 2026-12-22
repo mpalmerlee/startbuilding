@@ -2,6 +2,13 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.9.1 - 2026-12-22
+
+### Fixed
+
+- `pr-review` no longer treats a tracked `.env.example` containing only documentation,
+  placeholders, or non-secret defaults as a reason to block intake.
+
 ## 0.9.0 - 2026-12-21
 
 ### Changed
