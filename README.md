@@ -185,8 +185,9 @@ the finding stays open?
 | `nit` | no | Style, naming, wording, or preference, with no effect on behavior |
 
 Each posted comment starts with its level, such as `**medium (blocking):**`. The Reviewer also
-checks the PR's unresolved existing comments, and counts each one whose concern the current diff
-still has, with a severity of its own, without posting it again. The outcome block of a
+checks the PR's unresolved existing comments, including findings in earlier review bodies, and
+counts each one whose concern the current diff still has, with a severity of its own, without
+posting it again. The outcome block of a
 `pr-review` run then has two more lines after `PR:`:
 
 ```text
@@ -200,7 +201,9 @@ approvals are not part of it, and a verdict never approves or marks the PR ready
 needed` verdict is not a stop: the run still posts and ends `delivered`. An orchestrator that loops
 review and resolve rounds can read the verdict to decide when to stop. The lines read `none` when
 the run has no verdict, such as before a findings artifact exists or after a failed verdict check.
-The posted review body starts with the same `Verdict:` and `Findings:` lines.
+The posted review body starts with the same `Verdict:` and `Findings:` lines. The counts cover the
+whole findings artifact, including findings that the 10-finding cap or a manual approval leaves
+unposted.
 
 Each run is stored locally under a work ID derived from the pull request number. A later run on
 the same pull request gets the next free numeric suffix, such as `pr-<number>-review-2`:
