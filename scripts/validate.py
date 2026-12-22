@@ -211,7 +211,38 @@ ESCALATION_CORE_MARKERS = (
 ARTIFACT_CONTRACT_MARKERS = {
     "deliver": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
     "pr-resolve": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
-    "pr-review": ('"approvedBy"', "config.json"),
+    "pr-review": (
+        '"approvedBy"',
+        "config.json",
+        '"verdict"',
+        '"stillOpenBlocking"',
+        '"currentDiff"',
+        '"currentComments"',
+    ),
+}
+# Markers each skill's own rules (after the shared core) must carry.
+ESCALATION_SKILL_MARKERS = {
+    "skills/pr-review/references/escalation.md": (
+        "Verdict: ready to merge | changes needed | none",
+        "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking | none",
+        "`Findings: none`",
+        "`high` and `medium` block merging",
+    ),
+}
+# Markers each workflow-stages file must carry, checked with whitespace normalized.
+WORKFLOW_STAGE_MARKERS = {
+    "skills/pr-review/references/workflow-stages.md": (
+        "## Verdict check",
+        "Record it in `state.json` `verdict`",
+        "without writing `outcome.md`",
+        "`pageInfo.endCursor`",
+        "top-level review bodies",
+        "The counts cover the whole findings artifact",
+        "set the stage to `reviewing`",
+        "A resumed run starts the check over",
+        "update `pullRequest.headSha`, `currentDiff`, and `currentComments`",
+        "the snapshot at `currentComments`",
+    ),
 }
 
 
@@ -326,8 +357,22 @@ GRAPHS = {
         },
         "contract_markers": {
             "pr-review-coordinator": MODE_MARKERS,
-            "pr-reviewer": ("Status: findings ready", "## Escalation"),
+            "pr-reviewer": (
+                "Status: findings ready",
+                "## Escalation",
+                "`high`, blocking",
+                "`medium`, blocking",
+                "`low`, not blocking",
+                "`nit`, not blocking",
+                "## Still-open existing comments",
+                "each finding in a top-level review body",
+                "## Verdict",
+                "Verdict: ready to merge | changes needed",
+                "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking",
+            ),
             "pr-commenter": (
+                "including its severity label",
+                "lines built from `state.json`",
                 "gh auth status",
                 "REQUEST_CHANGES",
                 "Status: posted",
@@ -511,6 +556,13 @@ class Validation:
             if STALE_NAMING_TABLE in body:
                 self.fail(f"Skill {skill_name} still uses the per-client specialist table")
 
+        for relative_path, markers in WORKFLOW_STAGE_MARKERS.items():
+            path = self.require_file(relative_path)
+            flat = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+            for marker in markers:
+                if marker not in flat:
+                    self.fail(f"{relative_path} is missing marker: {marker}")
+
         for workflow, stage, status, agent in IMPLEMENTATION_GATES:
             stages = self.require_file(f"skills/{workflow}/references/workflow-stages.md")
             if stages.is_file():
@@ -553,6 +605,13 @@ class Validation:
                 texts[relative_path] = path.read_text(encoding="utf-8")
         for error in escalation_core_errors(texts):
             self.fail(f"Escalation rules: {error}")
+        for relative_path, markers in ESCALATION_SKILL_MARKERS.items():
+            text = texts.get(relative_path, "")
+            tail = text.split(ESCALATION_END, 1)[1] if ESCALATION_END in text else ""
+            tail = " ".join(tail.split())
+            for marker in markers:
+                if marker not in tail:
+                    self.fail(f"{relative_path} skill rules are missing marker: {marker}")
         for skill_name, markers in ARTIFACT_CONTRACT_MARKERS.items():
             path = self.require_file(f"skills/{skill_name}/references/artifact-contract.md")
             text = path.read_text(encoding="utf-8") if path.is_file() else ""

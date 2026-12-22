@@ -82,6 +82,9 @@ When choosing:
   explicit human approval naming which findings to post. In autonomous mode, approve automatically
   only when every escalation rule is clear, post at most 10 findings, and otherwise stop with a
   `needs-you` outcome and post nothing.
+- Give every finding a severity: `high`, `medium`, `low`, or `nit`. `high` and `medium` block
+  merging. The outcome block reports the verdict, `ready to merge` or `changes needed`, which also
+  counts unresolved existing comments that still apply. A verdict never approves the pull request.
 - Before posting, re-verify the pull request head has not moved since the findings were produced.
   Stop instead of posting against a stale diff.
 - Never submit a review with an `APPROVE` or `REQUEST_CHANGES` event, merge the pull request, close

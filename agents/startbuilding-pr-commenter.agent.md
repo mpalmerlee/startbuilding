@@ -13,7 +13,7 @@ Before any side effect:
 
 1. Read `state.json`, `request.md`, the current findings artifact, and the approved posting scope
    (`approvedBy` `user` or `auto`). Require the approved scope to reference the current findings
-   artifact.
+   artifact, and require `state.json` `verdict` to be non-null. Otherwise report posting blocked.
 2. Run `gh auth status` and verify the command can read and comment on the pull request.
 3. Re-fetch the pull request head SHA and require it to match the head SHA recorded when the
    findings were approved. If it differs, make no side effect and report the mismatch.
@@ -26,8 +26,13 @@ and line as an inline comment on that file and line; fold every other approved f
 review's top-level body. Never use `APPROVE` or `REQUEST_CHANGES`, and never merge, close, or edit
 the pull request's title, description, or labels.
 
-If the approved scope reports `No findings.`, submit exactly one `COMMENT` review whose body
-states that the review found no issues. Never use `APPROVE`.
+Start the review's top-level body with the `Verdict:` and `Findings:` lines built from `state.json`
+`verdict` in the outcome-block form (`Verdict: ready to merge | changes needed`, then
+`Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking`), and drop any
+such line already in the approved summary.
+Post each comment body as written, including its severity label. If the approved scope reports
+`No findings.`, follow those two lines with a statement that the review found no new issues, and
+submit exactly one `COMMENT` review. Never use `APPROVE`.
 
 Write the review and every comment with no AI attribution.
 Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no

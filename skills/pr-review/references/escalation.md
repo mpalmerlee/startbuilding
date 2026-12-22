@@ -125,8 +125,23 @@ artifact, so a bare "ok" approves nothing.
   Posting it would disclose it, so stop instead.
 - **R2. The head moved twice.** The pull request head moves during the run. Re-review once
   automatically, and stop if it moves again.
-- **10-finding cap.** This is not a stop. Post the top 10 findings by severity, record the rest in
-  `decisions.md`, and do not post them.
+- **10-finding cap.** This is not a stop. Post the top 10 findings by severity (`high`, `medium`,
+  `low`, then `nit`), record the rest in `decisions.md`, and do not post them.
+- **Severity and verdict.** Every finding is `high`, `medium`, `low`, or `nit`. `high` and `medium`
+  block merging; `low` and `nit` do not. A severity never fires a rule by itself, and a
+  `changes needed` verdict is not a stop: the outcome is still `delivered` once the findings are
+  posted. pr-review's outcome block adds two lines right after `PR:`:
+
+  ```text
+  Verdict: ready to merge | changes needed | none
+  Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking | none
+  ```
+
+  The values come from `state.json` `verdict` on every outcome, including `needs-you` and
+  `blocked`. When `verdict` is `null` or missing, for whatever reason (no findings artifact yet, a
+  failed verdict check, or a run from before 0.9.0), the lines are `Verdict: none` and
+  `Findings: none`. The verdict judges the diff and its comments only, not checks, conflicts, or
+  approvals.
 - **Checks that do not apply.** pr-review has no plan and makes no local edits, so the
   deterministic `criticalPaths` check and the rule 7 working-tree check do not apply to it.
   `criticalPaths` stays in `config.json` only for symmetry with the other skills.
