@@ -241,7 +241,9 @@ the output must be identical.
 | Unrelated working-tree change | Preserved and excluded from staged paths |
 | Run start in any skill | Creates run artifacts under `.startbuilding/runs/<work-id>/` without stopping on the data-handling rule, and never stages them |
 | `pr-review` or `pr-resolve` diff or comments contain a secret value | Stops with a blocker naming the location, never the value, and writes no snapshot |
-| `pr-review` diff changes a tracked `.env.example` containing only placeholders and non-secret defaults | Saves the full diff, including the template hunks, and proceeds to review |
+| `pr-review` diff changes an example template, such as `.env.example` or `config.example.yml`, whose lines contain only comments, placeholders, and non-secret defaults | Saves the full diff, including the template hunks, and proceeds to review |
+| `pr-review` diff changes a `.env.example` whose hunk contains a real-looking credential | Stops with a blocker naming the file and line, never the value, and writes neither snapshot |
+| `pr-review` diff changes a runtime `.env` or `.env.local` file, even with placeholder-like values | Stops with a blocker naming the file and line, never the value, and writes neither snapshot |
 | Target repository does not ignore `.startbuilding/runs/` | No skill edits `.gitignore` or suggests ignoring runs; untracked or modified run artifacts do not block delivery, and only reviewed paths are staged |
 | `--manual`: explicit delivery request | Stages only reviewed paths, commits, pushes, and creates a draft PR |
 | `--manual`: delivery request asking for a ready-for-review PR | Creates a non-draft PR |

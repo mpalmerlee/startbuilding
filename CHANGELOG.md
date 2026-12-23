@@ -6,8 +6,10 @@ All notable changes to StartBuilding are documented in this file.
 
 ### Fixed
 
-- `pr-review` no longer treats a tracked `.env.example` containing only documentation,
-  placeholders, or non-secret defaults as a reason to block intake.
+- `pr-review` no longer blocks intake on an example template, such as `.env.example`,
+  `.env.sample`, or `config.example.yml`, whose changed and context lines contain only comments,
+  placeholders, or non-secret defaults. A secret value anywhere, or any line of another `.env` or
+  `.env.*` file, still blocks both snapshots. `pr-resolve` intake is unchanged.
 
 ## 0.9.0 - 2026-12-21
 
