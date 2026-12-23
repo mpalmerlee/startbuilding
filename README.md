@@ -254,6 +254,11 @@ By default it approves automatically when every escalation rule is clear. There 
 independent-review stage here: implementation goes directly to delivery once the plan is approved
 (in manual mode, in a later turn).
 
+At intake, PR resolve keeps example templates such as `.env.example` or `config.example.yml` in
+the saved diff when their changes contain only comments, placeholders, or non-secret defaults. If
+the diff or comments contain a secret value or any line of a runtime environment file such as
+`.env` or `.env.local`, intake stops without saving either snapshot.
+
 Each run is stored locally under a work ID derived from the pull request number. A later run on
 the same pull request gets the next free numeric suffix, such as `pr-<number>-resolve-2`:
 

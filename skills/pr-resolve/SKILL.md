@@ -92,6 +92,8 @@ When choosing:
 - Preserve unrelated user changes and exclude them from this run.
 - Write the run artifacts that the artifact contract requires, and only under
   `.startbuilding/runs/<work-id>/`. They are local working state: never stage, commit, or push them.
-- Never persist or stage credentials, tokens, environment-file contents, or secret values.
+- Never persist or stage credentials, tokens, secret values, or runtime environment-file contents.
+  Keep example templates in the full diff only as the artifact contract's data-handling section
+  defines them.
 - If native tool restrictions, required artifacts, or delivery prerequisites are unavailable, stop
   with a concrete blocker instead of weakening the workflow.
