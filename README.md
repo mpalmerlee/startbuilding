@@ -149,10 +149,6 @@ StartBuilding stops at `recommendation_review` and presents the recommendation. 
 
 ## How PR review works
 
-PR review includes tracked configuration templates such as `.env.example` in the diff. If the
-diff or comments contain an actual secret or runtime environment-file contents, intake stops
-without saving either snapshot.
-
 StartBuilding also coordinates a separate `pr-review` graph with three roles, scoped to the pull
 request matching your currently checked-out branch:
 
@@ -163,6 +159,11 @@ request matching your currently checked-out branch:
 - The **Commenter** posts only the approved findings, as a single pull-request review
   with `event: COMMENT`. It cannot approve or request changes on the PR, merge it, close it, or
   edit its title, description, or labels.
+
+At intake, PR review keeps example templates such as `.env.example` or `config.example.yml` in
+the saved diff when their changes contain only comments, placeholders, or non-secret defaults. If
+the diff or comments contain a secret value or any line of a runtime environment file such as
+`.env` or `.env.local`, intake stops without saving either snapshot.
 
 The PR review workflow is:
 
