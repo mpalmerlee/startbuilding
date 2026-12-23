@@ -119,18 +119,12 @@ next transition.
 
 ## Data handling
 
-Never store credentials, tokens, secret values, runtime environment-file contents, or unrelated
-chat text. Do not copy command output wholesale when a concise result is sufficient. Run state is
-local and transient by default.
+Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
+A committed example or template of an environment file, such as `.env.example`, is not
+environment-file contents: keep it in the full diff and check it for secrets like any other file.
+Do not copy command output wholesale when a concise result is sufficient. Run state is local and
+transient by default.
 
-Before writing either snapshot, check every comment and every diff line, including removed and
-context lines. An example template is a file named `.env.example`, `.env.sample`,
-`.env.template`, or `.env.dist`, or a file with `.example`, `.sample`, `.template`, or `.dist` as
-its last extension or just before it, such as `config.example.yml`. A runtime environment file is
-any other file named `.env` or matching `.env.*`. Name and content both decide: keep an example
-template's hunks in the full diff only when their lines contain only comments, placeholders, or
-non-secret defaults. If the diff or comments appear to contain a credential, token, or other
-secret value, including one inside an example template, or any line of a runtime environment
-file, even a placeholder-like one, do not write either snapshot and do not substitute a redacted
-or partial one. Stop with a blocker that names the file and line or the comment where it appears,
-never the value itself.
+If the fetched diff or comment snapshot appears to contain a credential, token, or other secret
+value, do not write that snapshot and do not substitute a redacted or partial one. Stop with a
+blocker that names the file and line or the comment where it appears, never the value itself.
