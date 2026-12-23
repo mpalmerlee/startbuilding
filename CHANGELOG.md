@@ -2,6 +2,15 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.9.1 - 2026-12-22
+
+### Fixed
+
+- `pr-review` and `pr-resolve` no longer block intake on a committed example or template of an
+  environment file, such as `.env.example`. It stays in the saved diff and is checked for secrets
+  like any other file. Secret values and environment-file contents, such as a runtime `.env`,
+  still block intake.
+
 ## 0.9.0 - 2026-12-21
 
 ### Changed

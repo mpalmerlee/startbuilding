@@ -93,6 +93,8 @@ When choosing:
 - Preserve unrelated user changes and exclude them from this run.
 - Write the run artifacts that the artifact contract requires, and only under
   `.startbuilding/runs/<work-id>/`. They are local working state: never stage, commit, or push them.
-- Never persist or stage credentials, tokens, environment-file contents, or secret values.
+- Never persist or stage credentials, tokens, environment-file contents, or secret values. A
+  committed example or template such as `.env.example` is not environment-file contents; check it
+  for secrets like any other file.
 - If native tool restrictions, required artifacts, or `gh` prerequisites are unavailable, stop with
   a concrete blocker instead of weakening the workflow.

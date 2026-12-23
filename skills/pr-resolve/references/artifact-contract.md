@@ -120,9 +120,12 @@ next transition.
 ## Data handling
 
 Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
+A committed example or template of an environment file, such as `.env.example`, is not
+environment-file contents: keep it in the full diff and check it for secrets like any other file.
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
 
 If the fetched diff or comment snapshot appears to contain a credential, token, or other secret
-value, do not write that snapshot and do not substitute a redacted or partial one. Stop with a
-blocker that names the file and line or the comment where it appears, never the value itself.
+value, or contains environment-file contents, do not write that snapshot and do not substitute a
+redacted or partial one. Stop with a blocker that names the file and line or the comment where it
+appears, never the value itself.

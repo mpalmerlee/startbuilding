@@ -160,6 +160,11 @@ request matching your currently checked-out branch:
   with `event: COMMENT`. It cannot approve or request changes on the PR, merge it, close it, or
   edit its title, description, or labels.
 
+At intake, PR review keeps a committed example or template of an environment file, such as
+`.env.example`, in the saved diff and checks it for secrets like any other file. A secret value
+or environment-file contents, such as a runtime `.env`, in the diff or comments still stops
+intake with a blocker.
+
 The PR review workflow is:
 
 ```text
@@ -248,6 +253,11 @@ With `--manual`, StartBuilding stops at `plan_review` and asks you to approve th
 By default it approves automatically when every escalation rule is clear. There is no
 independent-review stage here: implementation goes directly to delivery once the plan is approved
 (in manual mode, in a later turn).
+
+At intake, PR resolve keeps a committed example or template of an environment file, such as
+`.env.example`, in the saved diff and checks it for secrets like any other file. A secret value
+or environment-file contents, such as a runtime `.env`, in the diff or comments still stops
+intake with a blocker.
 
 Each run is stored locally under a work ID derived from the pull request number. A later run on
 the same pull request gets the next free numeric suffix, such as `pr-<number>-resolve-2`:
