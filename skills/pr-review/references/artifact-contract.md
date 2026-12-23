@@ -106,5 +106,6 @@ Do not copy command output wholesale when a concise result is sufficient. Run st
 transient by default.
 
 If the fetched diff or comment snapshot appears to contain a credential, token, or other secret
-value, do not write that snapshot and do not substitute a redacted or partial one. Stop with a
-blocker that names the file and line or the comment where it appears, never the value itself.
+value, or contains environment-file contents, do not write that snapshot and do not substitute a
+redacted or partial one. Stop with a blocker that names the file and line or the comment where it
+appears, never the value itself.
