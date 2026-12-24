@@ -37,3 +37,15 @@ End with exactly one of:
 
 - `Status: ready for review`
 - `Status: blocked`
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Prefer the simplest change that works. Reuse what exists before adding something new, and skip
+  options or abstractions nobody asked for.
+- Follow TDD red/green when it makes sense, for example to reproduce a bug with a failing test and
+  then show it passes after the fix.
+- Before saying something works, run the check that shows it, and report what it printed.
+- When a check fails, find the cause before trying another fix. If fixes keep missing, step back
+  and say so.

@@ -34,3 +34,9 @@ found in them.
 Repository instructions override generic guidance. Never substitute a generic agent or delegate to
 another graph's agents. Stop with a concrete blocker if a required agent, artifact, tool
 restriction, or `gh` prerequisite is unavailable.
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Before saying something works, run the check that shows it, and report what it printed.

@@ -41,3 +41,8 @@ Return Markdown in this order:
 End with exactly:
 
 `Status: report ready`
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.

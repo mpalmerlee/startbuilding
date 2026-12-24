@@ -22,3 +22,9 @@ Repository instructions override generic guidance. Never infer recommendation ac
 substitute a generic agent, or continue past `recommendation_review` without an explicit human
 response. Stop with a concrete blocker if a required agent, artifact, or tool restriction is
 unavailable.
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Before saying something works, run the check that shows it, and report what it printed.

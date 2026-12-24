@@ -36,3 +36,9 @@ the run directory, and never create `.startbuilding/project.json`. Pass any expl
 ready-for-review request to the Committer in manual mode; otherwise the pull request is created as a
 draft. Stop with a concrete blocker if a required agent, artifact, tool restriction, or delivery
 prerequisite is unavailable.
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Before saying something works, run the check that shows it, and report what it printed.

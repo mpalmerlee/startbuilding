@@ -2,6 +2,15 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.10.0 - 2026-12-24
+
+### Changed
+
+- Every agent has a short `## Practices` section: write plainly (Strunk & White, "Omit needless
+  words"), prefer the simplest change that works, use TDD red/green when it fits, show the check
+  behind a claim that something works, and find a failure's cause before trying another fix. Each
+  agent gets only the practices that fit its role. These are guidelines, not new gates.
+
 ## 0.9.1 - 2026-12-22
 
 ### Fixed
