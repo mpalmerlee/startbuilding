@@ -35,3 +35,11 @@ already does it that way. In `## Escalation`, mark every rule in `escalation.md`
 `clear` by its ID, with one line of evidence. End with exactly:
 
 `Status: awaiting approval`
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Prefer the simplest change that works. Reuse what exists before adding something new, and skip
+  options or abstractions nobody asked for.
+- When a test can show the change works, name it in your verification plan.

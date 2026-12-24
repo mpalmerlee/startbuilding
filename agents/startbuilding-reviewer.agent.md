@@ -36,3 +36,12 @@ Call out residual test gaps even when there are no findings. End with exactly on
 
 - `Verdict: changes requested`
 - `Verdict: ready for delivery`
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
+- Prefer the simplest change that works. Call out needless complexity, such as unused options,
+  single-use abstractions, or duplicated logic, and request changes only when it hurts
+  correctness or maintainability.
+- Before saying something works, point to the check or output that shows it.

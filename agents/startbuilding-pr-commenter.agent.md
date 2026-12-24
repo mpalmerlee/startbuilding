@@ -46,3 +46,8 @@ action or failure. End with exactly one of:
 
 - `Status: posted`
 - `Status: posting blocked`
+
+## Practices
+
+- Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
+  Lead with the point.
