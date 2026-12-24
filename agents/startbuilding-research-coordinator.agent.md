@@ -27,4 +27,4 @@ unavailable.
 
 - Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
   Lead with the point.
-- Before saying something works, run the check that shows it, and report what it printed.
+- Before saying a stage succeeded, cite the artifact or command output that shows it.

@@ -78,5 +78,6 @@ End with exactly:
 - Write plainly. Follow Strunk & White's "The Elements of Style", especially "Omit needless words."
   Lead with the point.
 - Prefer the simplest change that works. Flag needless complexity, such as unused options,
-  single-use abstractions, or duplicated logic, the way you would flag a bug.
+  single-use abstractions, or duplicated logic, and rate it on the severity scale above (usually
+  `low` or `nit` unless it is costly to undo).
 - Before saying something works, point to the check or output that shows it.
