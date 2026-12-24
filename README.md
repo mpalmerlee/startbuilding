@@ -65,9 +65,9 @@ The delivery workflow is:
 If a plan changes, its approval is invalidated. If review finds changes outside the approved scope,
 the workflow stops for human direction instead of silently expanding it.
 
-Every agent follows a few practices: write plainly and omit needless words, prefer the simplest
-change that works, use TDD red/green when it fits (such as proving a bug fix), and show the check
-behind any claim that something works.
+Every agent writes plainly and omits needless words. Planners, implementers, and reviewers prefer
+the simplest change that works. Implementers use TDD red/green when it fits, such as proving a bug
+fix, and agents show the evidence behind any claim that something works.
 
 ## Modes and escalation
 

@@ -15,9 +15,11 @@ The plugin itself has no Python or Node.js runtime dependency.
    `skills/pr-review/`, `skills/pr-resolve/`, or `skills/repo-pr-status/`.
 2. Keep the shared skill host-neutral.
 3. When changing a specialist, update both native agent files and preserve equivalent behavior.
-4. Keep frontmatter restricted to fields supported by that client.
-5. Update the README and changelog when released behavior changes.
-6. Run focused validation after the first edit and the complete checks before requesting review.
+4. Agent `## Practices` sections are guidelines copied by hand per role group, and no validator
+   checks them. When you change one, update the other agents in the same group.
+5. Keep frontmatter restricted to fields supported by that client.
+6. Update the README and changelog when released behavior changes.
+7. Run focused validation after the first edit and the complete checks before requesting review.
 
 ## Validate
 
