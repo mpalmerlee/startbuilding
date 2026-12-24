@@ -67,7 +67,8 @@ the workflow stops for human direction instead of silently expanding it.
 
 Every agent writes plainly and omits needless words. Planners, implementers, and reviewers prefer
 the simplest change that works. Implementers use TDD red/green when it fits, such as proving a bug
-fix, and agents show the evidence behind any claim that something works.
+fix. Implementers, reviewers, and coordinators show the evidence behind any claim that something
+works.
 
 ## Modes and escalation
 

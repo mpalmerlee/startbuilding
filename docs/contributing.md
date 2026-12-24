@@ -15,8 +15,18 @@ The plugin itself has no Python or Node.js runtime dependency.
    `skills/pr-review/`, `skills/pr-resolve/`, or `skills/repo-pr-status/`.
 2. Keep the shared skill host-neutral.
 3. When changing a specialist, update both native agent files and preserve equivalent behavior.
-4. Agent `## Practices` sections are guidelines copied by hand per role group, and no validator
-   checks them. When you change one, update the other agents in the same group.
+4. Agent `## Practices` sections are guidelines copied by hand, and no validator checks them.
+   Every agent has the write-plainly bullet. Other bullets are shared within these groups:
+   - Planners: `planner`, `pr-resolve-planner`.
+   - Implementers: `implementer`, `pr-resolve-implementer`.
+   - Reviewers: `reviewer`, `pr-reviewer`. Each words its complexity bullet for its own verdict
+     scale.
+   - Coordinators that run checks: `coordinator` (deliver), `pr-resolve-coordinator`.
+   - Orchestration-only coordinators: `pr-review-coordinator`, `repo-pr-status-coordinator`,
+     `research-coordinator`. They cite artifacts or command output instead of running checks.
+
+   When you change a bullet, update the other agents in its group. Never copy one coordinator
+   group's wording into the other.
 5. Keep frontmatter restricted to fields supported by that client.
 6. Update the README and changelog when released behavior changes.
 7. Run focused validation after the first edit and the complete checks before requesting review.
