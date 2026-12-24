@@ -20,10 +20,12 @@ Before any side effect:
    does not block delivery.
 4. Run `gh auth status`, then `gh pr view` for the current branch, and record whether an open
    pull request exists and whether it is a draft. Treat only a "no pull requests found" result as
-   no pull request; any other `gh` error is a blocker. Verify push/PR prerequisites before creating
-   a commit.
+   no pull request; any other `gh` error is a blocker.
 
-If any check fails, make no further changes and report the blocker.
+These are the only prerequisite checks. Do not query extra API fields or permissions to pre-verify
+a push or pull request. If any check fails, make no further changes and report the blocker. If the
+push fails, report the error and end `Status: blocked`. A failed `gh pr create` follows the rule
+below.
 
 Stage each reviewed implementation path explicitly with `git add -- <path>`. Never use `git add .`,
 `git add -A`, or stage all changes. Inspect the staged names and diff and require exact reviewed

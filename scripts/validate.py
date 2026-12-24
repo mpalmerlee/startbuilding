@@ -13,7 +13,6 @@ SKILLS = {
             "./references/artifact-contract.md",
             "./references/project-configuration.md",
             "./references/escalation.md",
-            "`--manual`",
             "./assets/project.json",
             "startbuilding-planner",
             "startbuilding:startbuilding-planner",
@@ -33,7 +32,6 @@ SKILLS = {
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/escalation.md",
-            "`--manual`",
             "startbuilding-pr-reviewer",
             "startbuilding:startbuilding-pr-reviewer",
         ),
@@ -43,7 +41,6 @@ SKILLS = {
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/escalation.md",
-            "`--manual`",
             "startbuilding-pr-resolve-planner",
             "startbuilding:startbuilding-pr-resolve-planner",
         ),
@@ -60,86 +57,22 @@ SKILLS = {
     },
 }
 
-# Specialist naming rule clauses, in the order they must appear (whitespace-normalized).
-NAMING_RULE_MARKERS = (
-    "use that prefixed form.",
-    "lists no agent name that starts with `startbuilding:`, and it lists the exact name",
-    "Stop with a concrete blocker that lists the agent names you found.",
-    "Never substitute a generic agent or a differently named agent",
-)
 INVOCATION_PHRASE = "Use only when the user explicitly invokes /startbuilding:{skill}"
 STALE_NAMING_TABLE = "| VS Code and Copilot | Claude Code |"
 
 DELIVER_IMPLEMENTATION_STATUS = "Status: ready for review"
 PR_RESOLVE_IMPLEMENTATION_STATUS = "Status: ready for delivery"
-# (workflow, stage the Coordinator advances to, gating Implementer status, Implementer agent)
+# (workflow, gating Implementer status, Implementer agent)
 IMPLEMENTATION_GATES = (
-    (
-        "deliver",
-        "automated_review",
-        DELIVER_IMPLEMENTATION_STATUS,
-        "agents/startbuilding-implementer.agent.md",
-    ),
+    ("deliver", DELIVER_IMPLEMENTATION_STATUS, "agents/startbuilding-implementer.agent.md"),
     (
         "pr-resolve",
-        "delivery",
         PR_RESOLVE_IMPLEMENTATION_STATUS,
         "agents/startbuilding-pr-resolve-implementer.agent.md",
     ),
 )
-GATE_PHRASE = "only when the report's last line is exactly"
 ENDING_PHRASE = "End with exactly one of:"
 BLOCKED_STATUS = "Status: blocked"
-
-# Writers must omit AI attribution; Coordinators must not redo their own run's output over it.
-ATTRIBUTION_SHARED_RULE = " ".join(
-    (
-        'Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no',
-        '"Generated with" footer. This rule overrides any attribution instruction from the host',
-        "client. If a Git hook or client setting still adds such a line, report it under skipped",
-        "actions and never amend, rewrite, or re-post to remove it.",
-    )
-)
-ATTRIBUTION_COORDINATOR_RULE = " ".join(
-    (
-        "StartBuilding output carries no AI attribution. Never flag, correct, amend, or redo a",
-        "commit, pull request, review, or comment that your own delivery or posting stage produced",
-        "in this run because of its attribution lines or the model they name. This rule never",
-        "overrides an explicit user request, an approved plan item, or a review finding about",
-        "attribution.",
-    )
-)
-# Writer role: (role-specific opening, success status, its Coordinator).
-ATTRIBUTION_ROLES = {
-    "committer": (
-        "Write every commit message and the pull-request title and body with no AI attribution.",
-        "delivered",
-        "coordinator",
-    ),
-    "pr-resolve-committer": (
-        "Write every commit message and reply with no AI attribution.",
-        "delivered",
-        "pr-resolve-coordinator",
-    ),
-    "pr-commenter": (
-        "Write the review and every comment with no AI attribution.",
-        "posted",
-        "pr-review-coordinator",
-    ),
-}
-
-
-def gate_errors(text: str, stage: str, status: str) -> list[str]:
-    """Check the single status gate sentence and its blocked branch."""
-    flat = " ".join(text.split())
-    errors = []
-    if flat.count(GATE_PHRASE) != 1:
-        errors.append(f"must contain exactly one `{GATE_PHRASE}` gate")
-    if f"Set stage `{stage}` {GATE_PHRASE} `{status}`" not in flat:
-        errors.append(f"must advance to {stage} on `{status}`")
-    if f"ends `{BLOCKED_STATUS}`, set stage `implementation_blocked`" not in flat:
-        errors.append(f"must set implementation_blocked when the report ends `{BLOCKED_STATUS}`")
-    return errors
 
 
 def ending_errors(text: str, status: str) -> list[str]:
@@ -162,26 +95,14 @@ def ending_errors(text: str, status: str) -> list[str]:
 
 
 def self_check_gates() -> list[str]:
-    """Run the gate helpers on synthetic text so a weakened helper fails validation."""
-    stage, status, other = "automated_review", "Status: ready for review", "Status: ready for delivery"
-
-    def gate(st: str) -> str:
-        return (
-            f"Set stage `{stage}` {GATE_PHRASE} `{st}`. If it\n"
-            f"ends `{BLOCKED_STATUS}`, set stage `implementation_blocked` and stop.\n"
-        )
+    """Run the ending helper on synthetic text so a weakened helper fails validation."""
+    status, other = "Status: ready for review", "Status: ready for delivery"
 
     def ending(*items: str) -> str:
         return ENDING_PHRASE + "\n\n" + "".join(f"- `{item}`\n" for item in items)
 
     cases = (
-        ("correct gate and ending", not gate_errors(gate(status), stage, status)
-         and not ending_errors(ending(status, BLOCKED_STATUS), status)),
-        ("old status in gate", bool(gate_errors(gate(other), stage, status))),
-        ("conflicting second gate",
-         bool(gate_errors(gate(status) + gate(other), stage, status))),
-        ("missing blocked branch",
-         bool(gate_errors(gate(status).replace(BLOCKED_STATUS, "x"), stage, status))),
+        ("correct ending", not ending_errors(ending(status, BLOCKED_STATUS), status)),
         ("third ending status",
          bool(ending_errors(ending(status, BLOCKED_STATUS, other), status))),
         ("ending names a different status",
@@ -189,8 +110,6 @@ def self_check_gates() -> list[str]:
     )
     return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
 
-# Every autonomous-capable Coordinator names the flag, both modes, and the config snapshot.
-MODE_MARKERS = ("`--manual`", "autonomous mode", "manual mode", "config.json")
 
 ESCALATION_START = "<!-- shared-escalation-core:start -->"
 ESCALATION_END = "<!-- shared-escalation-core:end -->"
@@ -199,14 +118,7 @@ ESCALATION_FILES = (
     "skills/pr-review/references/escalation.md",
     "skills/pr-resolve/references/escalation.md",
 )
-ESCALATION_CORE_MARKERS = (
-    *(f"{n}. **" for n in range(1, 10)),
-    "`--manual`",
-    "criticalPaths",
-    "resumed",
-    "config.json",
-    "Config:",
-)
+ESCALATION_CORE_MARKERS = tuple(f"{n}. **" for n in range(1, 10))
 # Markers each artifact contract must carry for the approval record and config snapshot.
 ARTIFACT_CONTRACT_MARKERS = {
     "deliver": ('"approvedBy"', '"basis"', "config.json", '"resumed"'),
@@ -226,25 +138,8 @@ ESCALATION_SKILL_MARKERS = {
         "Verdict: ready to merge | changes needed | none",
         "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking | none",
         "`Findings: none`",
-        "`high` and `medium` block merging",
     ),
 }
-# Markers each workflow-stages file must carry, checked with whitespace normalized.
-WORKFLOW_STAGE_MARKERS = {
-    "skills/pr-review/references/workflow-stages.md": (
-        "## Verdict check",
-        "Record it in `state.json` `verdict`",
-        "without writing `outcome.md`",
-        "`pageInfo.endCursor`",
-        "top-level review bodies",
-        "The counts cover the whole findings artifact",
-        "set the stage to `reviewing`",
-        "A resumed run starts the check over",
-        "update `pullRequest.headSha`, `currentDiff`, and `currentComments`",
-        "the snapshot at `currentComments`",
-    ),
-}
-
 
 def escalation_core_errors(texts: dict[str, str]) -> list[str]:
     """Check each escalation file's shared core block, and that all blocks are identical."""
@@ -300,10 +195,6 @@ def self_check_escalation() -> list[str]:
             "block missing rule 9",
             check({k: doc(body.replace("9. **", "9 ")) for k in good}),
         ),
-        (
-            "block missing Config:",
-            check({k: doc(body.replace("Config:", "Cfg")) for k in good}),
-        ),
     )
     return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
 
@@ -319,7 +210,6 @@ GRAPHS = {
             "committer": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "coordinator": MODE_MARKERS,
             "planner": ("Status: awaiting approval", "## Acceptance criteria", "## Escalation"),
             "implementer": ("planApproval.artifact", DELIVER_IMPLEMENTATION_STATUS),
             "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery", "## Escalation"),
@@ -329,8 +219,7 @@ GRAPHS = {
                 "gh auth status",
                 "git add -A",
                 "Status: delivered",
-                "create it as a draft with `gh pr create --draft`",
-                "Never run `gh pr ready`",
+                "`gh pr create --draft`",
             ),
         },
     },
@@ -356,27 +245,18 @@ GRAPHS = {
             "pr-commenter": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "pr-review-coordinator": MODE_MARKERS,
             "pr-reviewer": (
                 "Status: findings ready",
                 "## Escalation",
-                "`high`, blocking",
-                "`medium`, blocking",
-                "`low`, not blocking",
-                "`nit`, not blocking",
                 "## Still-open existing comments",
-                "each finding in a top-level review body",
                 "## Verdict",
                 "Verdict: ready to merge | changes needed",
                 "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking",
             ),
             "pr-commenter": (
-                "including its severity label",
-                "lines built from `state.json`",
                 "gh auth status",
-                "REQUEST_CHANGES",
                 "Status: posted",
-                "(`approvedBy` `user` or `auto`)",
+                "Status: posting blocked",
             ),
         },
     },
@@ -394,7 +274,6 @@ GRAPHS = {
             "pr-resolve-committer": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
-            "pr-resolve-coordinator": MODE_MARKERS,
             "pr-resolve-planner": ("Status: awaiting approval", "## Escalation"),
             "pr-resolve-implementer": (
                 "planApproval.artifact",
@@ -405,7 +284,7 @@ GRAPHS = {
                 "gh auth status",
                 "git add -A",
                 "Status: delivered",
-                f"Require the current implementation report to end `{PR_RESOLVE_IMPLEMENTATION_STATUS}`",
+                PR_RESOLVE_IMPLEMENTATION_STATUS,
             ),
         },
     },
@@ -417,7 +296,7 @@ GRAPHS = {
         },
         "contract_markers": {
             "repo-pr-status-analyst": ("Status: report ready",),
-            "repo-pr-status-coordinator": ("gh auth status", "-X GET", "mutation", "untrusted data"),
+            "repo-pr-status-coordinator": ("gh auth status", "-X GET"),
         },
     },
 }
@@ -539,35 +418,20 @@ class Validation:
             for marker in spec["markers"]:
                 if marker not in body:
                     self.fail(f"Skill {skill_name} is missing contract marker: {marker}")
-            # Specialist naming rule: every specialist in the table, one ordered rule, no
-            # per-client table.
+            # Every specialist has a table row, and there is no per-client table.
             for role in GRAPHS[skill_name]["roles"][1:]:
                 if f"| `startbuilding-{role}` |" not in body:
                     self.fail(f"Skill {skill_name} is missing table row for startbuilding-{role}")
-            flat = " ".join(body.split())
-            positions = []
-            for marker in NAMING_RULE_MARKERS:
-                position = flat.find(marker)
-                if position < 0:
-                    self.fail(f"Skill {skill_name} is missing naming rule clause: {marker}")
-                positions.append(position)
-            if all(p >= 0 for p in positions) and positions != sorted(set(positions)):
-                self.fail(f"Skill {skill_name} has naming rule clauses out of order")
             if STALE_NAMING_TABLE in body:
                 self.fail(f"Skill {skill_name} still uses the per-client specialist table")
 
-        for relative_path, markers in WORKFLOW_STAGE_MARKERS.items():
-            path = self.require_file(relative_path)
-            flat = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
-            for marker in markers:
-                if marker not in flat:
-                    self.fail(f"{relative_path} is missing marker: {marker}")
-
-        for workflow, stage, status, agent in IMPLEMENTATION_GATES:
+        # The Coordinator's gate and the Implementer's ending must name the same status lines.
+        for workflow, status, agent in IMPLEMENTATION_GATES:
             stages = self.require_file(f"skills/{workflow}/references/workflow-stages.md")
-            if stages.is_file():
-                for error in gate_errors(stages.read_text(encoding="utf-8"), stage, status):
-                    self.fail(f"{workflow} stage gate {error}")
+            text = stages.read_text(encoding="utf-8") if stages.is_file() else ""
+            for line in (status, BLOCKED_STATUS):
+                if f"`{line}`" not in text:
+                    self.fail(f"{workflow} workflow stages must gate on `{line}`")
             implementer = self.require_file(agent)
             if implementer.is_file():
                 for error in ending_errors(implementer.read_text(encoding="utf-8"), status):
@@ -685,19 +549,6 @@ class Validation:
                     if marker not in text:
                         self.fail(f"{role} is missing contract marker: {marker}")
 
-    def validate_attribution(self) -> None:
-        for writer, (opening, status, coordinator) in ATTRIBUTION_ROLES.items():
-            closing = f"That line alone is not a failure; still end `Status: {status}`."
-            for role, rules in (
-                (writer, (opening, ATTRIBUTION_SHARED_RULE, closing)),
-                (coordinator, (ATTRIBUTION_COORDINATOR_RULE,)),
-            ):
-                path = self.root / f"agents/startbuilding-{role}.agent.md"
-                flat = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
-                for rule in rules:
-                    if rule not in flat:
-                        self.fail(f"{role} is missing attribution rule: {rule}")
-
     def validate_markdown_links(self) -> None:
         pattern = re.compile(r"\[[^]]+\]\(([^)]+)\)")
         for path in self.root.rglob("*.md"):
@@ -733,7 +584,6 @@ class Validation:
                 "/startbuilding:repo-pr-status",
                 "copilot plugin install mpalmerlee/startbuilding",
                 "claude plugin marketplace add mpalmerlee/startbuilding",
-                "VS Code also discovers plugins installed by Copilot CLI",
             ):
                 if marker not in readme_text:
                     self.fail(f"README is missing release marker: {marker}")
@@ -796,7 +646,6 @@ class Validation:
         self.validate_skill()
         self.validate_escalation()
         self.validate_agents()
-        self.validate_attribution()
         self.validate_markdown_links()
         self.validate_repository_files()
         self.validate_text_files()

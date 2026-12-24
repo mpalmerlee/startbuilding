@@ -19,22 +19,23 @@ Before any side effect:
    whether untracked or modified, does not block delivery.
 4. Require an empty index (`git diff --cached --quiet`). If anything is already staged, report
    the staged paths and stop; never unstage or reuse another attempt's index.
-5. Run `gh auth status` and verify push and comment prerequisites before creating a commit.
+5. Run `gh auth status`.
 
-If any check fails, make no further changes and report the blocker.
+These are the only prerequisite checks. Do not query extra API fields or permissions to pre-verify
+a push or reply. A comment or review posted after intake does not block delivery. If any check
+fails, make no further changes and report the blocker. If a push or reply fails, stop and report
+the error.
 
-A plan may have one commit group or several. Make exactly one commit per group, in plan order.
+Make one commit per plan group, in plan order. Most plans have one group, so most deliveries make
+one commit that holds every planned path. For each commit:
 
-Git stages whole files here, so each changed path must belong to exactly one commit. Before staging
-anything, map every changed path from the implementation report to the groups that list it. If one
-path appears in more than one group, merge those groups into a single commit that names every
-merged group, and report the merge. Never stage partial files or hunks: no `git add -p`,
-`git add --patch`, `git apply --cached`, or index editing.
+1. Stage its paths by name with `git add -- <path>`. Staging many paths in one commit is expected.
+2. Check that `git diff --cached --name-only` lists exactly that commit's paths.
+3. Commit. Do not bypass Git hooks.
 
-For each commit, stage only its paths with `git add -- <path>`. Never use `git add .`, `git add -A`,
-`git commit -a`, or stage any path outside the plan's groups. Inspect the staged diff and confirm
-it contains exactly that commit's paths before committing. Do not bypass Git hooks. Push the branch
-once after every commit lands.
+If one path is listed in two groups, commit those groups together and report it. Never stage hunks
+(`git add -p`, `git apply --cached`), and never use `git add .`, `git add -A`, or `git commit -a`,
+which pick up paths outside the plan. Push once after every commit lands.
 
 For every numbered comment in the catalog:
 

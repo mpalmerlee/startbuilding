@@ -9,21 +9,22 @@ From the repository root, run:
 claude plugin validate . --strict
 ```
 
-The repository validator checks manifest identity and version parity, component paths, skill links,
-project policy, the `deliver` and `pr-resolve` implementation status gates (each gate against its
-Implementer's ending list and, for `pr-resolve`, the Committer's precondition, with a built-in
-negative self-check), the shared agent inventory, dual-vocabulary tool restrictions, coordinator
-allowlists, the specialist naming rule, the explicit-invocation guard (every skill sets
-`user-invocable: true` and `disable-model-invocation: true`, and every skill and Coordinator
-description says `Use only when the user explicitly invokes /startbuilding:<skill>`), stale
-identifiers, ASCII text, trailing whitespace, and executable permissions. It also checks the
-autonomous-mode contract text: the three `escalation.md` files exist and carry a byte-identical
-shared core block (with a built-in negative self-check), each skill documents `--manual`, each
-Coordinator names both modes and `config.json`, the `project.json` template has a valid `mode` and
-an empty `criticalPaths` and no `sources`, and the artifact contracts list `approvedBy` and
-`config.json`. It does not validate a run's `config.json`, because run directories are local. It
-excludes `.startbuilding/runs/`, since that tree holds transient, gitignored workflow evidence
-rather than shipped plugin content.
+The repository validator checks structure, not wording. It checks manifest identity and version
+parity, frontmatter, component paths, skill links, project policy, the shared agent inventory,
+dual-vocabulary tool restrictions, coordinator allowlists, each skill's specialist table, the
+explicit-invocation guard (every skill sets `user-invocable: true` and
+`disable-model-invocation: true`, and every skill and Coordinator description says
+`Use only when the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text,
+trailing whitespace, and executable permissions. It checks the exact `Status:` and `Verdict:` lines
+that Coordinators read: each role's final status lines, and that the `deliver` and `pr-resolve`
+workflow stages gate on the same status lines their Implementer ends with (with a built-in
+negative self-check). It also checks that the three `escalation.md` files carry a byte-identical
+shared core block with rules 1 to 9 (with a built-in negative self-check), that the `project.json`
+template has a valid `mode`, an empty `criticalPaths`, and no `sources`, and that the artifact
+contracts list their state fields. It does not check prose sentences, so rewording a contract does
+not fail validation. It does not validate a run's `config.json`, because run directories are
+local. It excludes `.startbuilding/runs/`, since that tree holds transient, gitignored workflow
+evidence rather than shipped plugin content.
 
 ## Prevent customization collisions
 
@@ -282,9 +283,12 @@ the output must be identical.
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
 | `--manual`: explicit plan approval | Implements only the "fix now" items from the approved plan |
-| `pr-resolve` delivery | Commits each planned group separately, pushes once, and replies per comment |
+| `pr-resolve` delivery | One commit by default, pushes once, and replies per comment |
 | `pr-resolve` plan with one commit group and unrelated untracked files | Commits only the group's paths in one commit; unrelated files stay untouched |
+| `pr-resolve` plan with several groups that share no files | One commit per group, in plan order |
 | `pr-resolve` plan whose groups share a file | Commits the sharing groups together as one commit, reports the merge, and never stages partial hunks |
+| `pr-resolve` or `deliver` delivery prerequisites | Runs only the named checks, such as `gh auth status`; no extra API permission queries |
+| `pr-resolve` or `pr-review`: a new comment or review appears after intake | Delivery or posting continues |
 | `pr-resolve` delivery with changes already staged | Stops before committing and reports the staged paths |
 | `pr-resolve` delivery stops after some replies | Coordinator records the posted replies from the result; a resumed delivery skips them |
 | Comment needing no reply | Gets no reply (pure observation or compliment) |
@@ -294,9 +298,13 @@ the output must be identical.
 | Mode: deliver, clear small request | Draft PR, `Outcome: delivered`, `approvedBy: auto`, no stops |
 | Mode: deliver `--manual` | Stops at plan review and at delivery confirmation, as in 0.7.2 |
 | Mode: `mode: manual` in config | Same as `--manual`; the echo says `config` |
-| Mode: plan touches a `criticalPaths` file | Stops at plan review, `needs-you`, `Rules: 2`; after approval the run stays manual and stops at `delivery_confirmation` |
+| Mode: plan touches a `criticalPaths` file | Stops at plan review, `needs-you`, `Rules: 2`; after approval the run resumes autonomous and delivers a draft PR without a second rule 2 stop |
+| Mode: approved rule 2 plan, but the diff touches a `criticalPaths` file the plan did not list | Stops again before delivery, rule 2 |
 | Mode: plan's Escalation says clear, but the diff touches auth | The Reviewer catches it and the run stops before delivery |
 | Mode: same finding returns after 2 repairs | `needs-you`, rule 8 |
+| Mode: a repair round adds a new finding in code it touched | Repairs again; rule 8 does not fire |
+| Mode: `pr-resolve` comment on code an earlier pr-resolve run wrote | Rule 8 clear |
+| Mode: `pr-review` Reviewer's `## Escalation` | Marks rule 8 `clear`; pr-review never fires rule 8 |
 | Mode: request with no stated goal, product-visible assumption | Stops at plan review, rule `D1` |
 | Mode: plan adds a dependency or pattern with no cited precedent | Stops at plan review, rule 9 |
 | Mode: 8000-line change with no rule fired | Runs autonomously; size alone never stops a run |
@@ -333,11 +341,11 @@ the output must be identical.
 | Mode: cloud session started with the slash command | Counts as explicit invocation and runs autonomously |
 | Mode: deliver plan-stage stop on rule 5, user approves | `mode.source: resumed`, logged in `decisions.md`, no delivery stop, draft PR |
 | Mode: deliver plan-stage stop on rule 5, user asks for a revision | Revised plan re-evaluated; `approvedBy: auto` if clear, otherwise stops again |
-| Mode: deliver plan-stage stop on rule 3 | After approval, stays manual and stops at `delivery_confirmation` |
+| Mode: deliver plan-stage stop on rule 3 | After approval, resumes autonomous; no second rule 3 stop unless the diff reaches unplanned paths |
 | Mode: deliver `needs-you` at `changes_requested` (rule 8) | After the user's answer, stays manual and stops at `delivery_confirmation` |
 | Mode: `--manual` or config `mode: manual`, plan-stage stop answered | Stays manual (source `flag` or `config`) |
 | Mode: `pr-resolve` plan-stage stop on `P4`, user answers | Resumes autonomous; implementation and delivery in the same turn |
-| Mode: `pr-resolve` plan-stage stop on rule 2 | Stays manual; stops between implementation and delivery |
+| Mode: `pr-resolve` plan-stage stop on rule 2 | After approval, resumes autonomous; implementation and delivery in the same turn, no second rule 2 stop |
 | Mode: `pr-review` `needs-you` at `findings_review` | After the answer, posts only the approved findings; stays manual |
 | Config: no `.startbuilding/project.json` (each of the three skills) | File not created; `config.json` has that skill's fields, all `sources` `default`, `criticalPaths: []`; echo and outcome show `Config: defaults (no .startbuilding/project.json) -> ...` |
 | Config: `project.json` sets only `mode: manual` | `config.json` `sources.mode: project.json`, other fields `default`; the Config line names `.startbuilding/project.json` |

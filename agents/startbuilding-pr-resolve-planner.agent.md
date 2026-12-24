@@ -22,8 +22,7 @@ URL, file and line when it applies, author, and quoted text.
 For each numbered item, assign a category (such as bug, style or nit, question, suggestion, or
 praise with no action) and a recommendation: fix now, reply-only with no change, or no action
 needed, each with a one-line reason. Then plan only the changes recommended "fix now", mapping
-every planned change back to the comment numbers it addresses and grouping changes the way they
-should later be committed.
+every planned change back to the comment numbers it addresses.
 
 Read repository instructions, the controlling implementation surface, and nearby tests to ground
 the plan. Surface ambiguity when it changes product behavior, scope, security, data contracts, or
@@ -36,9 +35,8 @@ Return Markdown with exactly these sections:
    text, category, and recommendation with reasoning.
 3. `## Implementation plan` covering only "fix now" items, with `## Goal`, `## Assumptions`,
    `## Implementation`, and `## Risks` subsections, each implementation step naming the comment
-   numbers it addresses and its commit group. List each group's repository-relative paths. Every
-   path belongs to exactly one group: when two fixes touch the same file, put them in the same
-   group. One group is valid.
+   numbers it addresses and its commit group. Use one commit group by default. Split into more
+   groups only when they share no files. List each group's repository-relative paths.
 4. `## Verification`
 5. `## Escalation`, which marks every rule in `escalation.md` (read from the run directory) as
    `fired` or `clear` by its ID, with one line of evidence.

@@ -20,13 +20,14 @@ read the run's copy.
 - A `needs-you` stop sets `{"value": "manual", "source": "escalation", "reason": "<stage>: <rule
   ids>", "rules": <earlier rules plus the new ones>}`.
 - Answering a stop at `plan_review` returns the run to autonomous mode when `mode.source` is
-  `escalation` and `mode.rules` contains neither `2` nor `3`. Set `{"value": "autonomous",
-  "source": "resumed", "reason": "user answered plan_review stop (rules <ids>); rules 2 and 3
-  clear", "rules": []}` and log the change in `decisions.md`. If the answer approves the plan,
-  record the approval as `approvedBy: "user"`. If it asks for a revision, the revised plan goes
-  through the normal autonomous evaluation. The `Recommendation` line of a plan-stage stop says
-  which way the run will go.
-- If `mode.rules` contains `2` or `3`, the run stays manual for the rest of the run.
+  `escalation`. Set `{"value": "autonomous", "source": "resumed", "reason": "user answered
+  plan_review stop on <plan artifact> (rules <ids>)", "rules": <the same ids>}` and log the change
+  in `decisions.md`. If the answer approves the plan, record the approval as `approvedBy: "user"`.
+  If it asks for a revision, the revised plan goes through the normal autonomous evaluation. The
+  `Recommendation` line of a plan-stage stop says which way the run will go.
+- A run stops at most once per rule. A rule the user answered at `plan_review` does not stop the
+  run again, at a revised plan or before delivery, unless the new plan or the changed paths include
+  a path the answered plan did not list. A rule that fires for the first time still stops the run.
 - Every other stop keeps the run manual, and the user's answer is taken as the manual action for
   that gate.
 - A manual mode whose source is `flag`, `config`, or `legacy` never returns to autonomous. An
@@ -71,9 +72,9 @@ Stop and ask when any of these is true:
 6. **Conflicts.** The request conflicts with repository instructions, or two inputs conflict, such
    as two review comments.
 7. **Overlap with uncommitted work.** Unrelated local changes touch the paths the plan needs.
-8. **No progress.** The same finding comes back after a repair, a repair round adds new findings in
-   code it touched, or a failing check stays red. Never ship a red check as "pre-existing" or
-   "flaky" without a stop.
+8. **No progress.** The same finding comes back after a repair, or a check stays red after a
+   repair. New findings in code a repair touched are normal iteration, not a lack of progress.
+   Never ship a red check as "pre-existing" or "flaky" without a stop.
 9. **A new pattern.** For every mechanism the plan introduces, the Planner cites an existing
    repository file that already does it that way. A mechanism with no precedent fires this rule:
    a new dependency, a new architectural layer or pattern, a second way of doing something the
@@ -147,5 +148,6 @@ artifact, so a bare "ok" approves nothing.
   `criticalPaths` stays in `config.json` only for symmetry with the other skills.
 - **Reading of the shared rules.** Rules 2 to 4 and 9 fire only when a finding itself asks for that
   kind of change, or when posting the finding would disclose something. Rules 1 and 6 apply as
-  written, and rule 6 covers conflicting existing comments. If any rule fires, nothing is posted.
+  written, and rule 6 covers conflicting existing comments. Rule 8 does not apply: pr-review repairs
+  nothing, so the Reviewer marks it `clear`. If any rule fires, nothing is posted.
   The outcome `delivered` means "posted".

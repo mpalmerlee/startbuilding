@@ -2,6 +2,26 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.11.0 - 2026-12-24
+
+### Changed
+
+- `pr-resolve` plans use one commit group by default, and more only when the groups share no
+  files. The Committer's staging rules are shorter and say plainly that staging every planned path
+  in one commit is expected.
+- A run stops at most once per rule. Answering a plan-stage stop now returns the run to autonomous
+  mode for every rule, including rules 2 and 3, and the answered rules do not stop the run again
+  unless a revised plan or the changed paths reach a path the answered plan did not list.
+- Rule 8 is narrower: it fires when the same finding comes back or a check stays red after a
+  repair. New findings in code a repair touched, or a new comment on code an earlier run wrote, no
+  longer fire it. Rule 8 does not apply to `pr-review`.
+- The Committers and the PR Commenter name their exact prerequisite checks, such as
+  `gh auth status`, and report a failed push or post instead of pre-verifying permissions with
+  extra API queries. A comment or review posted after intake does not block delivery or posting.
+- `scripts/validate.py` checks structure only: manifests, frontmatter, tool allowlists, links,
+  specialist tables, the shared escalation core, and the exact `Status:` and `Verdict:` lines.
+  It no longer matches prose sentences.
+
 ## 0.10.0 - 2026-12-24
 
 ### Changed

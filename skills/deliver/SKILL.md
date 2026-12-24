@@ -83,7 +83,8 @@ When choosing:
 - In autonomous mode, record an automatic approval only when every escalation rule is clear and no
   agent message supplied it. Repair review findings at most 2 rounds, and deliver only as a draft
   pull request or a push to the existing one. Stop with a `needs-you` outcome whenever a rule
-  fires. Answering a plan-stage stop returns the run to autonomous mode unless rule 2 or 3 fired.
+  fires. Answering a plan-stage stop returns the run to autonomous mode, and a rule the user
+  answered stops the run again only when the work reaches paths the answered plan did not list.
 - Planner and reviewer roles are read-only. Implementers never deliver. Committers never edit
   source.
 - Record plan approval against the current plan artifact. A revised plan requires fresh approval.

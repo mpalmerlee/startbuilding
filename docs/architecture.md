@@ -24,10 +24,14 @@ then config, then the default; nothing else lowers the mode.
 - An autonomous run stops only when an escalation rule in the skill's `references/escalation.md`
   fires. The stop writes a `needs-you` outcome and leaves the run at the matching manual gate, so
   the run is then manual.
-- Answering a stop at `plan_review` returns the run to autonomous mode, unless rule 2 (critical
-  area) or rule 3 (hard to undo) fired. This deliberately relaxes one-way escalation for plan-stage
-  questions: the user's answer settles the question, and the later gates still apply. A run kept
-  manual by rule 2 or 3 also stops before delivery.
+- Answering a stop at `plan_review` returns the run to autonomous mode. This deliberately relaxes
+  one-way escalation for plan-stage questions: the user's answer settles the question, and the
+  later gates still apply.
+- A run stops at most once per rule. A rule the user answered at `plan_review` stays in
+  `mode.rules` and does not stop the run again, unless a revised plan or the changed paths reach a
+  path the answered plan did not list. Run history showed the second stop before delivery repeated
+  the same question without new information. Automatic delivery is still only a draft pull request
+  or a push.
 - Every other stop (a repair stop, a delivery stop, a findings or posting stop) keeps the run
   manual, and the user's answer is the manual action for that gate. Manual modes set by the flag,
   config, or a pre-0.8.0 run never return to autonomous.
@@ -288,9 +292,10 @@ This design allows unrelated pre-existing changes to remain in the working tree 
 including them in the pull request. Ambiguous, protected, secret-bearing, or unreviewed paths block
 delivery.
 
-`pr-resolve` applies the same staging discipline per commit group instead of once at the end: the
-Committer stages and commits each of the plan's groups separately rather than staging all changes
-together, then pushes once every group has landed.
+`pr-resolve` applies the same staging discipline. Its plan has one commit group by default, and
+more only when the groups share no files, so each path lands in exactly one commit. The Committer
+stages each group's paths by name, checks the staged names, commits, and pushes once every group
+has landed.
 
 ## Trust model
 
@@ -324,7 +329,7 @@ resulting staged diff does not distinguish an approved hunk from an unrelated on
 file - both are just lines in the same staged diff.
 
 This is not new to `pr-resolve`; `deliver`'s Committer has had the identical pattern since its
-first release. It only became visible when `pr-resolve`'s multi-commit-group staging drew review
+first release. It only became visible when `pr-resolve`'s commit-group staging drew review
 attention to the same instruction.
 
 The documented mitigation today is procedural, not technical: avoid editing a file while a run is
