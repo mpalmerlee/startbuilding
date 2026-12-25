@@ -20,11 +20,12 @@ All notable changes to StartBuilding are documented in this file.
 - The Committers and the PR Commenter name their exact prerequisite checks, such as
   `gh auth status`, and report a failed push or post instead of pre-verifying permissions with
   extra API queries. A comment or review posted after intake does not block delivery or posting.
-  A failed push reports the unpushed local commit.
+  A failed push reports the unpushed local commit. A failed reply ends `Status: blocked`.
 - `scripts/validate.py` checks structure only: manifests, frontmatter, tool allowlists, links,
   specialist tables, the shared escalation core, and the exact `Status:` and `Verdict:` lines.
   It no longer matches prose sentences, but keeps short substring markers for safety boundaries
-  (`--manual`, `gh pr ready`, `REQUEST_CHANGES`, `mutation`, attribution).
+  (`--manual`, `gh pr ready`, `REQUEST_CHANGES`, `mutation`, `approvedBy`, attribution) and the
+  specialist naming rule.
 
 ## 0.10.0 - 2026-12-24
 

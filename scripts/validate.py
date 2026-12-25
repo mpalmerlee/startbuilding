@@ -62,6 +62,7 @@ SKILLS = {
 
 INVOCATION_PHRASE = "Use only when the user explicitly invokes /startbuilding:{skill}"
 STALE_NAMING_TABLE = "| VS Code and Copilot | Claude Code |"
+NAMING_RULE_MARKER = "Never substitute a generic agent"
 
 DELIVER_IMPLEMENTATION_STATUS = "Status: ready for review"
 PR_RESOLVE_IMPLEMENTATION_STATUS = "Status: ready for delivery"
@@ -277,6 +278,7 @@ GRAPHS = {
                 "REQUEST_CHANGES",
                 "no AI attribution",
                 "Co-Authored-By",
+                "approvedBy",
                 "gh auth status",
                 "Status: posted",
                 "Status: posting blocked",
@@ -456,6 +458,8 @@ class Validation:
                     self.fail(f"Skill {skill_name} is missing table row for startbuilding-{role}")
             if STALE_NAMING_TABLE in body:
                 self.fail(f"Skill {skill_name} still uses the per-client specialist table")
+            if NAMING_RULE_MARKER not in body:
+                self.fail(f"Skill {skill_name} is missing the specialist naming rule")
 
         # The Coordinator's gate and the Implementer's ending must name the same status lines.
         for workflow, status, agent in IMPLEMENTATION_GATES:

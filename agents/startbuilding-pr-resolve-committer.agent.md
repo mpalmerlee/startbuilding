@@ -25,7 +25,7 @@ These are the only prerequisite checks. Do not query extra API fields or permiss
 a push or reply. A comment or review posted after intake does not block delivery. If any check
 fails, make no further changes and report the blocker. If the push fails, post no reply, report the
 error and each local commit SHA, say they were not pushed, and end `Status: blocked`. If a reply
-fails, stop and report the error.
+fails, stop, report the error, and end `Status: blocked`.
 
 Make one commit per plan group, in plan order. Most plans have one group, so most deliveries make
 one commit that holds every planned path. For each commit:
