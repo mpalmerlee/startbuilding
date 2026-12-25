@@ -79,7 +79,8 @@ When choosing:
   approval. In autonomous mode, record an automatic approval only when every escalation rule is
   clear and no agent message supplied it, and stop with a `needs-you` outcome whenever a rule
   fires. Answering a plan-stage stop returns the run to autonomous mode, and a rule the user
-  answered stops the run again only when the work reaches paths the answered plan did not list.
+  answered stops the run again only when the work reaches paths or changes the approved plan did
+  not include. A revised plan that fires a rule stops again.
 - The Planner has no shell or edit access at all. The Coordinator fetches the pull request diff and
   every existing comment during intake and persists them as plain files; the Planner only reads
   those files. The Implementer never commits, pushes, or replies. The Committer never edits source.

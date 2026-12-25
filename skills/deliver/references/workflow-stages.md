@@ -122,11 +122,12 @@ implementation gate above, and review again.
   in code a repair touched are not a stop by themselves.
 - For `Verdict: ready for delivery`, require `reviewedPaths` to cover every `implementationPaths`
   entry. Check the Reviewer's `## Escalation` section and match `criticalPaths` against
-  `implementationPaths`. A rule the user already answered at `plan_review` does not count here
-  unless `implementationPaths` include a path the answered plan did not list. If any other rule
-  fired, set stage `delivery_confirmation`, write a `needs-you` outcome, and stop. Otherwise set
-  stage `delivery_confirmation`, invoke the Committer in the same turn as a draft, and write
-  `outcome.md`.
+  `implementationPaths`. A rule the user already answered at `plan_review` does not count here when
+  `planApproval.approvedBy` is `user`, unless `implementationPaths` include a path the approved
+  plan did not list or the Reviewer's evidence for that rule describes a change the approved plan
+  did not contain. If any other rule fired, set stage `delivery_confirmation`, write a `needs-you`
+  outcome, and stop. Otherwise set stage `delivery_confirmation`, invoke the Committer in the same
+  turn as a draft, and write `outcome.md`.
 - Both `needs-you` stops here are non-plan stops, so the run stays manual afterward.
 
 ## Delivery confirmation

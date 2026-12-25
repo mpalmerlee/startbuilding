@@ -28,10 +28,11 @@ then config, then the default; nothing else lowers the mode.
   one-way escalation for plan-stage questions: the user's answer settles the question, and the
   later gates still apply.
 - A run stops at most once per rule. A rule the user answered at `plan_review` stays in
-  `mode.rules` and does not stop the run again, unless a revised plan or the changed paths reach a
-  path the answered plan did not list. Run history showed the second stop before delivery repeated
-  the same question without new information. Automatic delivery is still only a draft pull request
-  or a push.
+  `mode.rules`. It does not stop the delivery gate again for a plan the user approved, unless the
+  changed paths reach a path that plan did not list or the Reviewer's (or Implementer's) evidence
+  describes a change it did not contain. A revised plan that fires any rule stops again. Run
+  history showed the second stop before delivery repeated the same question without new
+  information. Automatic delivery is still only a draft pull request or a push.
 - Every other stop (a repair stop, a delivery stop, a findings or posting stop) keeps the run
   manual, and the user's answer is the manual action for that gate. Manual modes set by the flag,
   config, or a pre-0.8.0 run never return to autonomous.

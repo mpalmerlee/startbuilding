@@ -121,8 +121,9 @@ mode, before the Committer runs, compute the changed paths: the `git status` pat
 - the report's `## Escalation` marks rule 2, 3, 4, or 9 as fired;
 - the report's `## Validation` or `## Unresolved issues` shows a red check (rule 8).
 
-A rule the user already answered at `plan_review` does not count here; P5 still stops the run when
-a changed path falls outside the plan.
+A rule the user already answered at `plan_review` does not count here when `planApproval.approvedBy`
+is `user`, unless the Implementer's `## Escalation` evidence for that rule describes a change the
+approved plan did not contain. P5 still stops the run when a changed path falls outside the plan.
 
 Otherwise invoke the Committer in the same turn.
 

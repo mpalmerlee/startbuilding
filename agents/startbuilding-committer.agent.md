@@ -24,8 +24,8 @@ Before any side effect:
 
 These are the only prerequisite checks. Do not query extra API fields or permissions to pre-verify
 a push or pull request. If any check fails, make no further changes and report the blocker. If the
-push fails, report the error and end `Status: blocked`. A failed `gh pr create` follows the rule
-below.
+push fails, end `Status: blocked` and report the error, the local commit SHA, and that it was not
+pushed. A failed `gh pr create` follows the rule below.
 
 Stage each reviewed implementation path explicitly with `git add -- <path>`. Never use `git add .`,
 `git add -A`, or stage all changes. Inspect the staged names and diff and require exact reviewed

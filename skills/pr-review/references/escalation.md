@@ -16,7 +16,8 @@ read the run's copy.
 - Echo `Mode: <value> (<source>)` as the first line, then `Config: ...` as the second line.
   Sources are `default`, `flag`, `config`, `escalation`, `resumed`, and `legacy`.
 - Record `"mode": {"value", "source", "reason", "rules"}` in `state.json`. `rules` lists the rule
-  IDs that have fired: shared rules `1` to `9`, and this skill's own IDs.
+  IDs that have fired: shared rules `1` to `9`, and this skill's own IDs. After a plan-stage answer,
+  `rules` lists the rules the user answered.
 - A `needs-you` stop sets `{"value": "manual", "source": "escalation", "reason": "<stage>: <rule
   ids>", "rules": <earlier rules plus the new ones>}`.
 - Answering a stop at `plan_review` returns the run to autonomous mode when `mode.source` is
@@ -25,9 +26,11 @@ read the run's copy.
   in `decisions.md`. If the answer approves the plan, record the approval as `approvedBy: "user"`.
   If it asks for a revision, the revised plan goes through the normal autonomous evaluation. The
   `Recommendation` line of a plan-stage stop says which way the run will go.
-- A run stops at most once per rule. A rule the user answered at `plan_review` does not stop the
-  run again, at a revised plan or before delivery, unless the new plan or the changed paths include
-  a path the answered plan did not list. A rule that fires for the first time still stops the run.
+- A run stops at most once per rule. A revised plan that fires any rule stops at `plan_review`
+  again. When `planApproval.approvedBy` is `user`, a rule the user answered at `plan_review` does
+  not stop the run again before delivery, unless the changed paths include a path that plan did not
+  list, or the `## Escalation` evidence for that rule describes a change that plan did not contain.
+  A rule that fires for the first time still stops the run.
 - Every other stop keeps the run manual, and the user's answer is taken as the manual action for
   that gate.
 - A manual mode whose source is `flag`, `config`, or `legacy` never returns to autonomous. An

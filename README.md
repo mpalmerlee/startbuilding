@@ -114,9 +114,10 @@ Config: <where the settings came from>
 
 A `needs-you` run waits at the matching manual gate, so a plain reply resumes it. Answering a
 plan-stage stop returns the run to autonomous mode; any other stop keeps the run manual. A run stops
-at most once per rule: once you answer a plan-stage stop, the same rule does not stop the run again
-unless the work reaches paths that plan did not list. Decisions an autonomous run makes on
-its own are logged in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
+at most once per rule: once you approve a plan at a plan-stage stop, the same rule does not stop
+the run again before delivery unless the work reaches paths or changes that plan did not include. A
+revised plan that fires a rule stops again. Decisions an autonomous run makes on its own are logged
+in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
 UI changes that tests cannot fully verify add a `## Check visually` section to the pull request.
 
 ## How research works
@@ -243,9 +244,9 @@ StartBuilding also coordinates a `pr-resolve` graph with four roles, scoped the 
 - The **Implementer** applies an approved plan and runs focused validation. It cannot commit, push,
   or reply to comments.
 - The **Committer** commits the plan (one commit, unless the plan has groups that share no
-  files), pushes once, and replies to
-  each catalogued comment: no reply for a pure observation or compliment, a reply naming the commit
-  that addressed a fix, or a reply with the plan's reasoning when no change was needed.
+  files), pushes once, and replies to each catalogued comment: no reply for a pure observation or
+  compliment, a reply naming the commit that addressed a fix, or a reply with the plan's reasoning
+  when no change was needed.
 
 The PR resolve workflow is:
 

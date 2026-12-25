@@ -9,6 +9,7 @@ from pathlib import Path
 SKILLS = {
     "deliver": {
         "markers": (
+            "`--manual`",
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/project-configuration.md",
@@ -29,6 +30,7 @@ SKILLS = {
     },
     "pr-review": {
         "markers": (
+            "`--manual`",
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/escalation.md",
@@ -38,6 +40,7 @@ SKILLS = {
     },
     "pr-resolve": {
         "markers": (
+            "`--manual`",
             "./references/workflow-stages.md",
             "./references/artifact-contract.md",
             "./references/escalation.md",
@@ -213,7 +216,17 @@ GRAPHS = {
             "planner": ("Status: awaiting approval", "## Acceptance criteria", "## Escalation"),
             "implementer": ("planApproval.artifact", DELIVER_IMPLEMENTATION_STATUS),
             "reviewer": ("Verdict: changes requested", "Verdict: ready for delivery", "## Escalation"),
+            "coordinator": (
+                "`--manual`",
+                "autonomous mode",
+                "manual mode",
+                "config.json",
+                "StartBuilding output carries no AI attribution",
+            ),
             "committer": (
+                "Never run `gh pr ready`",
+                "no AI attribution",
+                "Co-Authored-By",
                 "## Decisions",
                 "## Check visually",
                 "gh auth status",
@@ -253,7 +266,17 @@ GRAPHS = {
                 "Verdict: ready to merge | changes needed",
                 "Findings: <n> high, <n> medium, <n> low, <n> nit; <n> still-open blocking",
             ),
+            "pr-review-coordinator": (
+                "`--manual`",
+                "autonomous mode",
+                "manual mode",
+                "config.json",
+                "StartBuilding output carries no AI attribution",
+            ),
             "pr-commenter": (
+                "REQUEST_CHANGES",
+                "no AI attribution",
+                "Co-Authored-By",
                 "gh auth status",
                 "Status: posted",
                 "Status: posting blocked",
@@ -274,6 +297,13 @@ GRAPHS = {
             "pr-resolve-committer": "[read, execute, Read, ToolSearch, Glob, Grep, Bash]",
         },
         "contract_markers": {
+            "pr-resolve-coordinator": (
+                "`--manual`",
+                "autonomous mode",
+                "manual mode",
+                "config.json",
+                "StartBuilding output carries no AI attribution",
+            ),
             "pr-resolve-planner": ("Status: awaiting approval", "## Escalation"),
             "pr-resolve-implementer": (
                 "planApproval.artifact",
@@ -281,6 +311,8 @@ GRAPHS = {
                 PR_RESOLVE_IMPLEMENTATION_STATUS,
             ),
             "pr-resolve-committer": (
+                "no AI attribution",
+                "Co-Authored-By",
                 "gh auth status",
                 "git add -A",
                 "Status: delivered",
@@ -296,7 +328,7 @@ GRAPHS = {
         },
         "contract_markers": {
             "repo-pr-status-analyst": ("Status: report ready",),
-            "repo-pr-status-coordinator": ("gh auth status", "-X GET"),
+            "repo-pr-status-coordinator": ("gh auth status", "-X GET", "mutation", "untrusted data"),
         },
     },
 }

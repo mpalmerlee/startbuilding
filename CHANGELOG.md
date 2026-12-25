@@ -10,17 +10,21 @@ All notable changes to StartBuilding are documented in this file.
   files. The Committer's staging rules are shorter and say plainly that staging every planned path
   in one commit is expected.
 - A run stops at most once per rule. Answering a plan-stage stop now returns the run to autonomous
-  mode for every rule, including rules 2 and 3, and the answered rules do not stop the run again
-  unless a revised plan or the changed paths reach a path the answered plan did not list.
+  mode for every rule, including rules 2 and 3. At the delivery gate, the answered rules do not
+  stop the run again unless the changed paths reach a path the approved plan did not list, or the
+  Reviewer's or Implementer's evidence describes a change it did not contain. A revised plan that
+  fires any rule stops at plan review again.
 - Rule 8 is narrower: it fires when the same finding comes back or a check stays red after a
   repair. New findings in code a repair touched, or a new comment on code an earlier run wrote, no
   longer fire it. Rule 8 does not apply to `pr-review`.
 - The Committers and the PR Commenter name their exact prerequisite checks, such as
   `gh auth status`, and report a failed push or post instead of pre-verifying permissions with
   extra API queries. A comment or review posted after intake does not block delivery or posting.
+  A failed push reports the unpushed local commit.
 - `scripts/validate.py` checks structure only: manifests, frontmatter, tool allowlists, links,
   specialist tables, the shared escalation core, and the exact `Status:` and `Verdict:` lines.
-  It no longer matches prose sentences.
+  It no longer matches prose sentences, but keeps short substring markers for safety boundaries
+  (`--manual`, `gh pr ready`, `REQUEST_CHANGES`, `mutation`, attribution).
 
 ## 0.10.0 - 2026-12-24
 

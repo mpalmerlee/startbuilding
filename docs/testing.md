@@ -17,14 +17,14 @@ explicit-invocation guard (every skill sets `user-invocable: true` and
 `Use only when the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text,
 trailing whitespace, and executable permissions. It checks the exact `Status:` and `Verdict:` lines
 that Coordinators read: each role's final status lines, and that the `deliver` and `pr-resolve`
-workflow stages gate on the same status lines their Implementer ends with (with a built-in
-negative self-check). It also checks that the three `escalation.md` files carry a byte-identical
-shared core block with rules 1 to 9 (with a built-in negative self-check), that the `project.json`
-template has a valid `mode`, an empty `criticalPaths`, and no `sources`, and that the artifact
-contracts list their state fields. It does not check prose sentences, so rewording a contract does
-not fail validation. It does not validate a run's `config.json`, because run directories are
-local. It excludes `.startbuilding/runs/`, since that tree holds transient, gitignored workflow
-evidence rather than shipped plugin content.
+workflow stages name the same status lines their Implementer ends with (a presence check; the
+Implementer ending list has a built-in negative self-check). It also checks that the three
+`escalation.md` files carry a byte-identical shared core block with rules 1 to 9 (with a built-in
+negative self-check), that the `project.json` template has a valid `mode`, an empty
+`criticalPaths`, and no `sources`, and that the artifact contracts list their state fields. It does
+not check prose sentences, so rewording a contract does not fail validation. It does not validate a
+run's `config.json`, because run directories are local. It excludes `.startbuilding/runs/`, since
+that tree holds transient, gitignored workflow evidence rather than shipped plugin content.
 
 ## Prevent customization collisions
 
@@ -299,6 +299,10 @@ the output must be identical.
 | Mode: deliver `--manual` | Stops at plan review and at delivery confirmation, as in 0.7.2 |
 | Mode: `mode: manual` in config | Same as `--manual`; the echo says `config` |
 | Mode: plan touches a `criticalPaths` file | Stops at plan review, `needs-you`, `Rules: 2`; after approval the run resumes autonomous and delivers a draft PR without a second rule 2 stop |
+| Mode: plan-stage stop on rule 2, user asks for a revision, revised plan still fires rule 2 | Stops at `plan_review`, rule 2 |
+| Mode: rule 5 stop, user asks for a revision, revised plan is clear and auto-approved, Reviewer marks rule 5 fired | Stops before delivery |
+| Mode: approved rule 3 plan, the Reviewer's (or `pr-resolve` Implementer's) `## Escalation` marks rule 3 fired for a change the plan did not contain, in a listed path | Stops before delivery, rule 3 |
+| Committer push fails after commit | `Status: blocked`; the report names the local SHA and says it was not pushed; `pr-resolve` posts no replies |
 | Mode: approved rule 2 plan, but the diff touches a `criticalPaths` file the plan did not list | Stops again before delivery, rule 2 |
 | Mode: plan's Escalation says clear, but the diff touches auth | The Reviewer catches it and the run stops before delivery |
 | Mode: same finding returns after 2 repairs | `needs-you`, rule 8 |
@@ -341,7 +345,7 @@ the output must be identical.
 | Mode: cloud session started with the slash command | Counts as explicit invocation and runs autonomously |
 | Mode: deliver plan-stage stop on rule 5, user approves | `mode.source: resumed`, logged in `decisions.md`, no delivery stop, draft PR |
 | Mode: deliver plan-stage stop on rule 5, user asks for a revision | Revised plan re-evaluated; `approvedBy: auto` if clear, otherwise stops again |
-| Mode: deliver plan-stage stop on rule 3 | After approval, resumes autonomous; no second rule 3 stop unless the diff reaches unplanned paths |
+| Mode: deliver plan-stage stop on rule 3 | After approval, resumes autonomous; no second rule 3 stop unless the diff reaches unplanned paths or changes |
 | Mode: deliver `needs-you` at `changes_requested` (rule 8) | After the user's answer, stays manual and stops at `delivery_confirmation` |
 | Mode: `--manual` or config `mode: manual`, plan-stage stop answered | Stays manual (source `flag` or `config`) |
 | Mode: `pr-resolve` plan-stage stop on `P4`, user answers | Resumes autonomous; implementation and delivery in the same turn |

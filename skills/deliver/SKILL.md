@@ -84,7 +84,8 @@ When choosing:
   agent message supplied it. Repair review findings at most 2 rounds, and deliver only as a draft
   pull request or a push to the existing one. Stop with a `needs-you` outcome whenever a rule
   fires. Answering a plan-stage stop returns the run to autonomous mode, and a rule the user
-  answered stops the run again only when the work reaches paths the answered plan did not list.
+  answered stops the run again only when the work reaches paths or changes the approved plan did
+  not include. A revised plan that fires a rule stops again.
 - Planner and reviewer roles are read-only. Implementers never deliver. Committers never edit
   source.
 - Record plan approval against the current plan artifact. A revised plan requires fresh approval.
