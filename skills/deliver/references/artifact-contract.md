@@ -54,8 +54,7 @@ not traverse outside the repository.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
 `mode.rules` lists the rule IDs that have fired; after a plan-stage answer it lists the rules the
-user answered. A state with no `mode` field is a legacy run and
-resumes as manual.
+user answered. A state with no `mode` field is a legacy run and resumes as manual.
 
 `implementationPaths` contains only paths intentionally changed for the approved plan.
 `reviewedPaths` contains only implementation paths covered by the current review and eligible for

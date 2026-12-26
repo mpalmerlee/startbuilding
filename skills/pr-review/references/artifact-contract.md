@@ -71,8 +71,7 @@ reads: `diff.patch` and `existing-comments.md` from intake, then `diff-2.patch` 
 before 0.9.0, uses `diff.patch` and `existing-comments.md`.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
-`mode.rules` lists the rule IDs that have fired; after a plan-stage answer it lists the rules the
-user answered. A state with no `mode` field is a legacy run and
+`mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
 resumes as manual.
 
 ## Approved posting scope
