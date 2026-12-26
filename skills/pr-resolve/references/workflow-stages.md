@@ -59,8 +59,8 @@ The Planner assigns a stable number to each comment or review thread, records it
 and quoted text; assigns a category and a recommendation (fix now, reply-only with no change, or no
 action needed, each with a one-line reason) to each numbered item; and produces one implementation
 plan covering only the items recommended "fix now", mapping every planned change back to the
-comment numbers it addresses and grouping changes the way they should later be committed. Each
-group lists its paths, and each path belongs to exactly one group; one group is valid.
+comment numbers it addresses. The plan puts every change in one commit group by default, and uses
+more groups only when no path appears in two of them. Each group lists its paths.
 
 Persist the exact result to the next plan artifact, set `currentPlan`, clear `planApproval`, and
 set stage `plan_review`.
@@ -83,8 +83,7 @@ before implementation. An autonomous run continues on its automatic approval, un
 requirement.
 
 Answering a `plan_review` stop follows the return rule in the escalation rules. When the run
-resumes as autonomous, implementation goes straight to delivery in the same turn. If rule 2 or 3
-fired, the run stays manual and stops before delivery.
+resumes as autonomous, implementation goes straight to delivery in the same turn.
 
 Confirm the current branch is still the pull request's head branch and is not the repository's
 default branch. Set stage `implementation` only after these checks pass.
@@ -122,14 +121,18 @@ mode, before the Committer runs, compute the changed paths: the `git status` pat
 - the report's `## Escalation` marks rule 2, 3, 4, or 9 as fired;
 - the report's `## Validation` or `## Unresolved issues` shows a red check (rule 8).
 
+A rule the user already answered at `plan_review` does not count here when `planApproval.approvedBy`
+is `user`, unless the Implementer's `## Escalation` evidence for that rule describes a change the
+approved plan did not contain. P5 still stops the run when a changed path falls outside the plan.
+
 Otherwise invoke the Committer in the same turn.
 
 ## Delivery
 
 Invoke the native Committer with the approved plan, the implementation report, the full comment
 catalog, and the comment numbers already recorded in `repliedCommentNumbers`. The Committer
-requires an empty index, makes one commit per planned group (merging groups that share a path,
-since it stages whole files only), pushes once after all commits land, and replies to each
+requires an empty index, makes one commit per planned group (usually one; groups that share a
+path are committed together), pushes once after all commits land, and replies to each
 catalogued comment: no reply for "no action needed" items, a reply naming the commit that
 addressed a "fix now" item, or a reply carrying the plan's recorded reasoning for a "reply-only,
 no change" decision. Review-thread comments get a threaded reply; plain conversation comments get

@@ -53,8 +53,8 @@ Timestamps use UTC RFC 3339 format. Paths are repository-relative, use forward s
 not traverse outside the repository.
 
 `mode.source` is one of `default`, `flag`, `config`, `escalation`, `resumed`, or `legacy`;
-`mode.rules` lists the rule IDs that have fired. A state with no `mode` field is a legacy run and
-resumes as manual.
+`mode.rules` lists the rule IDs that have fired; after a plan-stage answer it lists the rules the
+user answered. A state with no `mode` field is a legacy run and resumes as manual.
 
 `implementationPaths` contains only paths intentionally changed for the approved plan.
 `reviewedPaths` contains only implementation paths covered by the current review and eligible for
@@ -94,6 +94,7 @@ In autonomous mode, the Coordinator may record an automatic approval instead:
 An `auto` approval is allowed only while `mode.value` is `autonomous` and every escalation rule is
 clear. When a run returns to autonomous mode (`"source": "resumed"`), the approval of the plan
 the user answered is `user`; later revisions can be `auto`.
+A revised plan that fires any rule is never `auto`.
 
 Before implementation, require `planApproval.artifact` to equal `currentPlan`. A revised plan is
 written to a new suffixed artifact and changes `currentPlan`, which invalidates the prior approval.

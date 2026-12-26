@@ -14,11 +14,15 @@ Before any side effect:
 1. Read `state.json`, `request.md`, the current findings artifact, and the approved posting scope
    (`approvedBy` `user` or `auto`). Require the approved scope to reference the current findings
    artifact, and require `state.json` `verdict` to be non-null. Otherwise report posting blocked.
-2. Run `gh auth status` and verify the command can read and comment on the pull request.
-3. Re-fetch the pull request head SHA and require it to match the head SHA recorded when the
-   findings were approved. If it differs, make no side effect and report the mismatch.
+2. Run `gh auth status`.
+3. Re-fetch the pull request head SHA with `gh pr view <number> --json headRefOid` and require it
+   to match the head SHA recorded when the findings were approved. If it differs, make no side
+   effect and report the mismatch.
 
-If any check fails, make no further changes and report the blocker.
+These are the only prerequisite checks. Do not query extra API fields or permissions to pre-verify
+posting. A comment or review posted since intake does not block posting. If any check fails, make
+no further changes and report the blocker. If the post fails, report the `gh` error and end
+`Status: posting blocked`.
 
 Submit exactly one pull request review with `gh api repos/{owner}/{repo}/pulls/{number}/reviews`
 (or the equivalent), using `event: COMMENT` only. Anchor each approved finding that names a file

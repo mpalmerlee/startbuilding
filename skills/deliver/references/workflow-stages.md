@@ -117,12 +117,15 @@ implementation gate above, and review again.
   If one is not, write a `needs-you` outcome and stop at `changes_requested`. Otherwise increment
   `repairRounds`, log the round in `decisions.md`, clear `reviewedPaths`, invoke the Implementer
   with the findings for a suffixed implementation artifact, apply the implementation gate above,
-  and review again. Stop with `needs-you` (rule 8) when a finding returns, a round adds new
-  findings in code it touched, a check stays red, or the review after the 2nd repair round
-  still requests changes.
+  and review again. Stop with `needs-you` (rule 8) when a finding returns, a check stays red
+  after a repair, or the review after the 2nd repair round still requests changes. New findings
+  in code a repair touched are not a stop by themselves.
 - For `Verdict: ready for delivery`, require `reviewedPaths` to cover every `implementationPaths`
   entry. Check the Reviewer's `## Escalation` section and match `criticalPaths` against
-  `implementationPaths`. If any rule fired, set stage `delivery_confirmation`, write a `needs-you`
+  `implementationPaths`. A rule the user already answered at `plan_review` does not count here when
+  `planApproval.approvedBy` is `user`, unless `implementationPaths` include a path the approved
+  plan did not list or the Reviewer's evidence for that rule describes a change the approved plan
+  did not contain. If any other rule fired, set stage `delivery_confirmation`, write a `needs-you`
   outcome, and stop. Otherwise set stage `delivery_confirmation`, invoke the Committer in the same
   turn as a draft, and write `outcome.md`.
 - Both `needs-you` stops here are non-plan stops, so the run stays manual afterward.

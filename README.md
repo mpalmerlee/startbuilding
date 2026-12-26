@@ -90,7 +90,7 @@ An autonomous run stops and asks you when any of these is true:
 - A real design choice remains that the repository does not settle.
 - The request or the inputs conflict.
 - Unrelated uncommitted work overlaps the paths the plan needs.
-- A repair does not make progress: a finding returns, or a check stays red.
+- A repair does not make progress: the same finding returns, or a check stays red after a repair.
 - It introduces a mechanism the repository has no precedent for, such as a new dependency or layer.
 - Skill-specific rules: `deliver` also stops when no checkable goal can be derived. `pr-review`
   stops on an exploitable security finding in a public or internal repository, or when the pull
@@ -113,9 +113,11 @@ Config: <where the settings came from>
 ```
 
 A `needs-you` run waits at the matching manual gate, so a plain reply resumes it. Answering a
-plan-stage stop returns the run to autonomous mode, unless the stop was about a critical area or
-something hard to undo; any other stop keeps the run manual. Decisions an autonomous run makes on
-its own are logged in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
+plan-stage stop returns the run to autonomous mode; any other stop keeps the run manual. A run stops
+at most once per rule: once you approve a plan at a plan-stage stop, the same rule does not stop
+the run again before delivery unless the work reaches paths or changes that plan did not include. A
+revised plan that fires a rule stops again. Decisions an autonomous run makes on its own are logged
+in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
 UI changes that tests cannot fully verify add a `## Check visually` section to the pull request.
 
 ## How research works
@@ -238,13 +240,13 @@ StartBuilding also coordinates a `pr-resolve` graph with four roles, scoped the 
 - The **PR Resolve Coordinator** owns workflow state and delegates each stage.
 - The **Planner** catalogs every comment on the pull request, numbers it, assigns a category and a
   recommendation (fix now, reply-only, or no action), and writes an implementation plan for the
-  "fix now" items, grouped the way they should later be committed. It cannot edit files or run
-  commands.
+  "fix now" items, in one commit group by default. It cannot edit files or run commands.
 - The **Implementer** applies an approved plan and runs focused validation. It cannot commit, push,
   or reply to comments.
-- The **Committer** stages and commits each planned group separately, pushes once, and replies to
-  each catalogued comment: no reply for a pure observation or compliment, a reply naming the commit
-  that addressed a fix, or a reply with the plan's reasoning when no change was needed.
+- The **Committer** commits the plan (one commit, unless the plan has groups that share no
+  files), pushes once, and replies to each catalogued comment: no reply for a pure observation or
+  compliment, a reply naming the commit that addressed a fix, or a reply with the plan's reasoning
+  when no change was needed.
 
 The PR resolve workflow is:
 

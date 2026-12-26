@@ -28,9 +28,8 @@ Do not commit, push, reply to pull request comments, or use destructive Git comm
 Return Markdown with these sections:
 
 - `# Implementation`
-- `## Changed paths` containing one repository-relative path per bullet, grouped to match the
-  plan's commit groups, each path listed under exactly one group, and no unrelated paths. If a
-  path serves more than one group, list it under the first and name the other groups beside it
+- `## Changed paths` containing one repository-relative path per bullet, under the plan's commit
+  group names when there is more than one group, each path listed once, and no unrelated paths
 - `## Summary`
 - `## Validation` listing commands and outcomes
 - `## Unresolved issues`
