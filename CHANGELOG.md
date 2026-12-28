@@ -15,7 +15,8 @@ All notable changes to StartBuilding are documented in this file.
   a finding posted only in a review body, as `pr-review` does for findings with no diff line,
   could go unaddressed (#16).
   A later run treats a body-only finding as answered when a conversation comment links that
-  review and quotes the finding, so it posts no duplicate reply.
+  review, quotes the finding, and names the fixing commit or the reason for no change, so it posts
+  no duplicate reply. A comment that quotes the finding to press it again stays open.
 
 ## 0.11.0 - 2026-12-24
 

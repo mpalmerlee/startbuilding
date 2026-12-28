@@ -24,9 +24,10 @@ A review body can hold findings that appear nowhere else. Catalog each such find
 `review-body` item, with the review URL as its root. Map each finding a body restates from its
 review threads to that thread item instead of adding a new one. Skip empty review bodies,
 such as the ones GitHub creates for threaded replies.
-When a conversation comment links a review URL and quotes one of its findings, treat that finding
-as answered. Recommend no action needed for it and for that reply, unless the current diff still
-has the concern.
+When a conversation comment links a review URL, quotes one of its findings, and names the commit
+that fixed it or the reason no change was made, treat that finding as answered. Recommend no action
+needed for it and for that reply, unless the current diff still has the concern. A comment that
+quotes a finding to ask about it again or press it is a new concern, not an answer.
 
 For each numbered item, assign a category (such as bug, style or nit, question, suggestion, or
 praise with no action) and a recommendation: fix now, reply-only with no change, or no action

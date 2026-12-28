@@ -284,6 +284,7 @@ the output must be identical.
 | `pr-resolve`: a review body that only restates its threaded findings | Maps to those thread items; adds no `review-body` item and no extra reply |
 | `pr-resolve`: a review body with both restated and body-only findings | Only the body-only findings become `review-body` items; restated ones map to their thread items |
 | `pr-resolve` re-run after a `review-body` reply | Finding is mapped to the earlier reply and marked no action needed; no duplicate reply |
+| `pr-resolve`: a conversation comment links a review and quotes a body-only finding to press it, naming no commit or reason | Not treated as an answer; the finding and the comment stay open and get a recommendation |
 | `pr-resolve`: empty review bodies, such as those GitHub creates for threaded replies | Ignored; no catalog item |
 | `pr-resolve`: more than 100 conversation comments, reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
