@@ -238,9 +238,10 @@ StartBuilding also coordinates a `pr-resolve` graph with four roles, scoped the 
 `pr-review` but aimed at addressing feedback instead of producing it:
 
 - The **PR Resolve Coordinator** owns workflow state and delegates each stage.
-- The **Planner** catalogs every comment on the pull request, numbers it, assigns a category and a
-  recommendation (fix now, reply-only, or no action), and writes an implementation plan for the
-  "fix now" items, in one commit group by default. It cannot edit files or run commands.
+- The **Planner** catalogs every comment on the pull request, including findings that appear only
+  in a review's top-level body, numbers it, assigns a category and a recommendation (fix now,
+  reply-only, or no action), and writes an implementation plan for the "fix now" items, in one
+  commit group by default. It cannot edit files or run commands.
 - The **Implementer** applies an approved plan and runs focused validation. It cannot commit, push,
   or reply to comments.
 - The **Committer** commits the plan (one commit, unless the plan has groups that share no

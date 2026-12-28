@@ -15,9 +15,15 @@ Read `request.md` in the run directory for each reviewer's latest review state. 
 entry, record the latest review state of its author (or `none`), so the coordinator can check P3.
 
 Read every existing comment on the pull request, including review-thread comments (resolved or
-not) and plain conversation comments. Assign a stable number to each comment or thread in the
-order encountered, and record its kind (`review-thread` or `issue-comment`), root comment ID or
-URL, file and line when it applies, author, and quoted text.
+not), top-level review bodies, and plain conversation comments. Assign a stable number to each
+comment or thread in the order encountered, and record its kind (`review-thread`, `review-body`,
+or `issue-comment`), root comment or review ID or URL, file and line when it applies, author, and
+quoted text.
+
+A review body can hold findings that appear nowhere else. Catalog each such finding as its own
+`review-body` item, with the review ID as its root. When a body only restates findings already in
+its review threads, map it to those items instead of adding new ones. Skip empty review bodies,
+such as the ones GitHub creates for threaded replies.
 
 For each numbered item, assign a category (such as bug, style or nit, question, suggestion, or
 praise with no action) and a recommendation: fix now, reply-only with no change, or no action

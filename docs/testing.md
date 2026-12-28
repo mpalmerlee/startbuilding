@@ -279,7 +279,11 @@ the output must be identical.
 | `--manual`: explicit findings approval | Posts one `COMMENT`-event review with correctly anchored inline comments |
 | New `pr-resolve` request | Derives the work ID from the PR number and catalogs every comment |
 | New `pr-review` or `pr-resolve` request after a completed run on the same PR | Starts a new run under the next free suffixed work ID, such as `pr-42-resolve-2`, without touching the earlier run |
-| Comment catalog | Numbers every review-thread and issue comment and assigns each a recommendation |
+| Comment catalog | Numbers every review-thread comment, review-body finding, and issue comment and assigns each a recommendation |
+| `pr-resolve`: a review whose only finding is in its top-level body | Catalogued as a `review-body` item; gets a reply as a new conversation comment that names the review |
+| `pr-resolve`: a review body that only restates its threaded findings | Maps to those thread items; adds no `review-body` item and no extra reply |
+| `pr-resolve`: empty review bodies, such as those GitHub creates for threaded replies | Ignored; no catalog item |
+| `pr-resolve`: more than 100 reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
 | `--manual`: explicit plan approval | Implements only the "fix now" items from the approved plan |
