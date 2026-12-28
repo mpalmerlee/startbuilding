@@ -241,7 +241,11 @@ the output must be identical.
 | Protected or secret path | Delivery blocks and stages nothing |
 | Unrelated working-tree change | Preserved and excluded from staged paths |
 | Run start in any skill | Creates run artifacts under `.startbuilding/runs/<work-id>/` without stopping on the data-handling rule, and never stages them |
-| `pr-review` or `pr-resolve` diff or comments contain a secret value | Stops with a blocker naming the location, never the value, and writes no snapshot |
+| `pr-review` or `pr-resolve` diff contains a secret value | Stops with a blocker naming the file and line, never the value, and writes no snapshot |
+| `pr-review` or `pr-resolve` conversation comment holds an image whose destination is a fake signed URL, next to an unrelated actionable review thread | Both comments reach the Reviewer or Planner; the image's whole destination is replaced with `[omitted: possible secret value]`, its alt text and the surrounding text are kept, the comment has an `Omitted:` line, and neither the URL nor its signature appears in any run artifact, log, or message |
+| The same comment with the signed URL on a different hostname | Same result: the omission does not depend on the hostname |
+| `pr-resolve` review request depends on material omitted at intake | The Planner catalogs it as a question with a reply-only recommendation that asks the author to restate what is needed without the value |
+| `pr-review` or `pr-resolve` comment pastes environment-file contents or weaves a secret through its text | Stops with a blocker naming the comment, never the value, and writes no snapshot |
 | `pr-review` diff changes a committed `.env.example` that holds only placeholders and no secret values | Saves the full diff, including the `.env.example` hunks, and proceeds to review |
 | `pr-review` diff changes a `.env.example` whose hunk contains a real-looking credential | Stops with a blocker naming the file and line, never the value, and writes neither snapshot |
 | `pr-review` diff changes a runtime environment file such as `.env`, `.env.local`, or `production.env`, even with placeholder-like values | Stops with a blocker naming the file and line, never the value, and writes neither snapshot |

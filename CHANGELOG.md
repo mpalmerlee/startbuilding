@@ -2,6 +2,20 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.11.2 - 2026-12-28
+
+### Fixed
+
+- `pr-resolve` and `pr-review` intake no longer stops when a comment holds a value that looks like
+  a secret and can be isolated, such as a signed URL in an image destination. Intake replaces the
+  whole value with `[omitted: possible secret value]`, keeps the comment's identity, thread,
+  surrounding text, and alt text, and adds an `Omitted:` line, judging the value by its shape and
+  never by its hostname. The marker is in place before the value reaches any file, log, or
+  message. The `pr-resolve` Planner flags a request that depends on omitted material as a question
+  for the author. A secret in the diff, or one intake cannot separate from a comment's text, still
+  stops intake. Before, a signed attachment in one comment blocked all of a pull request's
+  unrelated feedback.
+
 ## 0.11.1 - 2026-12-28
 
 ### Fixed

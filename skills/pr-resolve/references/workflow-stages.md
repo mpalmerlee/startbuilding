@@ -47,7 +47,8 @@ and plain conversation comments, and persist both as plain files (`diff.patch` a
 `existing-comments.md`) in the run directory. Record each review body (`gh api graphql`,
 `reviews`) with its review ID, URL, author, and state. Fetch every page of the conversation
 `comments`, `reviews`, `reviewThreads`, and each thread's `comments`, by following
-`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false. A fetch failure is an
+`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false. Write each comment under
+the omission rule in the artifact contract's "Data handling" section. A fetch failure is an
 intake failure, never a partial snapshot. The Planner has no shell access and reads only what is
 persisted here. Set stage `cataloging`.
 
