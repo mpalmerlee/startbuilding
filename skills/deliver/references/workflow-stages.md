@@ -96,8 +96,8 @@ Invoke the native Reviewer with all current artifacts, repository instructions, 
 working-tree diff, and `implementationPaths`. The Reviewer may execute focused checks but must not
 edit.
 
-Persist its exact report to the next review artifact, set `currentReview`, copy its explicit reviewed
-path list into `reviewedPaths`. Any missing or malformed verdict blocks the workflow.
+Persist its exact report to the next review artifact, set `currentReview`, copy its explicit
+reviewed path list into `reviewedPaths`. Any missing or malformed verdict blocks the workflow.
 
 **Manual mode**
 

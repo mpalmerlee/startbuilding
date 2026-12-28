@@ -2,6 +2,21 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.11.3 - 2026-12-28
+
+### Fixed
+
+- `pr-review` intake now follows `pageInfo.endCursor` for conversation `comments`, as it already
+  did for `reviews`, `reviewThreads`, and each thread's `comments`. Before, a pull request with
+  more than 100 conversation comments gave the Reviewer a cut-short snapshot with no error, so it
+  could repeat a concern already raised or miss one still open (#22).
+
+### Changed
+
+- `./scripts/validate.sh` now fails on a Markdown prose line over 100 columns, and AGENTS.md asks
+  contributors to rewrap the whole paragraph. Existing long lines were rewrapped. Frontmatter,
+  fenced code, table rows, and a line that is only one long inline code span are exempt.
+
 ## 0.11.2 - 2026-12-28
 
 ### Fixed

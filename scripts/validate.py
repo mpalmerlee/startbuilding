@@ -115,6 +115,48 @@ def self_check_gates() -> list[str]:
     return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
 
 
+MAX_LINE_LENGTH = 100
+
+
+def long_line_errors(text: str) -> list[int]:
+    """Return Markdown prose lines over MAX_LINE_LENGTH that could be wrapped.
+
+    Frontmatter, fenced code, and table rows are exempt, as is a line whose only spaces sit
+    inside inline code spans (such as a long command), since wrapping it would split the span.
+    """
+    lines = text.splitlines()
+    skip_until = 0
+    if lines and lines[0] == "---":
+        skip_until = next((i for i in range(1, len(lines)) if lines[i] == "---"), 0) + 1
+    found, in_fence = [], False
+    for number, line in enumerate(lines, start=1):
+        stripped = line.strip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            continue
+        if number <= skip_until or in_fence or stripped.startswith("|"):
+            continue
+        if len(line) > MAX_LINE_LENGTH and " " in re.sub(r"`[^`]*`", "", stripped):
+            found.append(number)
+    return found
+
+
+def self_check_line_length() -> list[str]:
+    """Run the line-length helper on synthetic text so a weakened helper fails validation."""
+    long_prose = "word " * 25
+    long_code = "   `" + "x " * 60 + "`."
+    cases = (
+        ("long prose line", long_line_errors(long_prose) == [1]),
+        ("short prose line", not long_line_errors("word " * 10)),
+        ("long line in fence", not long_line_errors("```text\n" + long_prose + "\n```")),
+        ("long table row", not long_line_errors("| " + long_prose + " |")),
+        ("long frontmatter", not long_line_errors("---\ndescription: " + long_prose + "\n---")),
+        ("lone long code span", not long_line_errors(long_code)),
+        ("prose after fence", long_line_errors("```\n```\n" + long_prose) == [3]),
+    )
+    return [f"Validator self-check failed: {name}" for name, ok in cases if not ok]
+
+
 ESCALATION_START = "<!-- shared-escalation-core:start -->"
 ESCALATION_END = "<!-- shared-escalation-core:end -->"
 ESCALATION_FILES = (
@@ -667,6 +709,11 @@ class Validation:
             for line_number, line in enumerate(text.splitlines(), start=1):
                 if line.endswith((" ", "\t")):
                     self.fail(f"Trailing whitespace: {relative}:{line_number}")
+            if path.suffix == ".md":
+                for line_number in long_line_errors(text):
+                    self.fail(
+                        f"Markdown line over {MAX_LINE_LENGTH} columns: {relative}:{line_number}"
+                    )
             if relative not in stale_exclusions:
                 for stale in stale_patterns:
                     if stale in text:
@@ -678,6 +725,8 @@ class Validation:
         for error in self_check_gates():
             self.fail(error)
         for error in self_check_escalation():
+            self.fail(error)
+        for error in self_check_line_length():
             self.fail(error)
         self.validate_manifests()
         self.validate_skill()

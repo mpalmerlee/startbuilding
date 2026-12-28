@@ -15,7 +15,8 @@ dual-vocabulary tool restrictions, coordinator allowlists, each skill's speciali
 explicit-invocation guard (every skill sets `user-invocable: true` and
 `disable-model-invocation: true`, and every skill and Coordinator description says
 `Use only when the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text,
-trailing whitespace, and executable permissions. It checks the exact `Status:` and `Verdict:` lines
+trailing whitespace, Markdown prose lines of at most 100 columns (with a built-in negative
+self-check), and executable permissions. It checks the exact `Status:` and `Verdict:` lines
 that Coordinators read: each role's final status lines, and that the `deliver` and `pr-resolve`
 workflow stages name the same status lines their Implementer ends with (a presence check; the
 Implementer ending list has a built-in negative self-check). It also checks that the three
@@ -28,9 +29,10 @@ that tree holds transient, gitignored workflow evidence rather than shipped plug
 
 ## Prevent customization collisions
 
-Personal and project agents or skills take precedence over plugin components. Before testing, inspect
-`~/.copilot/agents/`, `~/.copilot/skills/`, `~/.claude/agents/`, and project customization folders.
-Temporarily remove or rename earlier proof-of-concept copies whose IDs could shadow StartBuilding.
+Personal and project agents or skills take precedence over plugin components. Before testing,
+inspect `~/.copilot/agents/`, `~/.copilot/skills/`, `~/.claude/agents/`, and project customization
+folders. Temporarily remove or rename earlier proof-of-concept copies whose IDs could shadow
+StartBuilding.
 
 In every client, confirm the loaded component source points to this plugin rather than a personal or
 project file.
@@ -294,6 +296,7 @@ the output must be identical.
 | `pr-resolve`: a conversation comment links a review and quotes a body-only finding to press it, naming no commit or reason | Not treated as an answer; the finding and the comment stay open and get a recommendation |
 | `pr-resolve`: empty review bodies, such as those GitHub creates for threaded replies | Ignored; no catalog item |
 | `pr-resolve`: more than 100 conversation comments, reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
+| `pr-review`: more than 100 conversation comments, reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
 | `--manual`: explicit plan approval | Implements only the "fix now" items from the approved plan |
@@ -407,8 +410,8 @@ the output must be identical.
 | `owner/name` differs from local checkout | Override file not read; recorded in `request.md` |
 | Every report row | Has at least one bold tag |
 
-Inspect Git status, the staged diff, commit contents, remote branch, pull-request body, and run state
-after each applicable scenario.
+Inspect Git status, the staged diff, commit contents, remote branch, pull-request body, and run
+state after each applicable scenario.
 
 ## Clean-install release test
 

@@ -41,10 +41,10 @@ taken from `issue.md`, PR comments, or config files, and never include secret va
 `## Check visually` section from the review's `## Check visually` when it exists. In autonomous
 mode, never omit `--draft`. When an open pull request already exists, the push updates it; do not
 change its title, body, labels, or draft or ready state. Never run `gh pr ready` or `gh pr edit`,
-merge, or close. If the delivery request asked for a ready pull request but the existing one is a draft, end
-with `Status: delivered` and list the `gh pr ready <number>` command under skipped actions for the
-user to run. If draft creation fails, do not retry, with or without `--draft`. End with
-`Status: blocked` and report the `gh` error, that the commit and push already happened, and the
+merge, or close. If the delivery request asked for a ready pull request but the existing one is a
+draft, end with `Status: delivered` and list the `gh pr ready <number>` command under skipped
+actions for the user to run. If draft creation fails, do not retry, with or without `--draft`. End
+with `Status: blocked` and report the `gh` error, that the commit and push already happened, and the
 exact `gh pr create` command, with the base branch and the derived title and body, for the user to
 run themselves.
 

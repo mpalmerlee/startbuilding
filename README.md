@@ -55,9 +55,9 @@ The delivery workflow is:
    commit, push, or pull request requires a later explicit delivery request. By default, review
    findings within the plan's scope are repaired automatically (at most 2 rounds), and delivery
    follows when the review is clean and no rule fired.
-7. **Delivery**: the Committer verifies the staged diff, creates a focused commit, pushes the branch,
-   and creates a draft pull request with `gh`. An existing pull request only receives the push; its
-   title, body, and draft or ready state are not changed. With `--manual`, ask for a
+7. **Delivery**: the Committer verifies the staged diff, creates a focused commit, pushes the
+   branch, and creates a draft pull request with `gh`. An existing pull request only receives the
+   push; its title, body, and draft or ready state are not changed. With `--manual`, ask for a
    ready-for-review pull request in your delivery request to skip the draft; an automatic delivery
    is always a draft. If draft creation fails, StartBuilding stops after the push and gives you the
    exact `gh pr create` command to run.
