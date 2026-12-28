@@ -12,7 +12,8 @@ All notable changes to StartBuilding are documented in this file.
   surrounding text, and alt text, and adds an `Omitted:` line, judging the value by its shape and
   never by its hostname. The marker is in place before the value reaches any file, log, or
   message. The `pr-resolve` Planner flags a request that depends on omitted material as a question
-  for the author. A secret in the diff, or one intake cannot separate from a comment's text, still
+  for the author, and the `pr-review` Reviewer judges such a comment by the text that
+  remains. A secret in the diff, or one intake cannot separate from a comment's text, still
   stops intake. Before, a signed attachment in one comment blocked all of a pull request's
   unrelated feedback.
 
