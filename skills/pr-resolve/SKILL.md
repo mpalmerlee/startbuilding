@@ -97,5 +97,8 @@ When choosing:
 - Never persist or stage credentials, tokens, environment-file contents, or secret values. A
   committed example or template such as `.env.example` is not environment-file contents; check it
   for secrets like any other file.
+- A secret-looking value in a comment, such as a signed image URL, is replaced with an omission
+  marker when intake can isolate it, and the comment is kept. A secret in the diff, or one intake
+  cannot isolate, still stops intake.
 - If native tool restrictions, required artifacts, or delivery prerequisites are unavailable, stop
   with a concrete blocker instead of weakening the workflow.

@@ -29,6 +29,10 @@ that fixed it or the reason no change was made, treat that finding as answered. 
 needed for it and for that reply, unless the current diff still has the concern. A comment that
 quotes a finding to ask about it again or press it is a new concern, not an answer.
 
+A comment with an `Omitted:` line lost a possible secret value at intake. If its request depends on
+the omitted material, categorize it as a question and recommend reply-only, asking the author to
+restate what is needed without the value. Otherwise catalog and plan it like any other comment.
+
 For each numbered item, assign a category (such as bug, style or nit, question, suggestion, or
 praise with no action) and a recommendation: fix now, reply-only with no change, or no action
 needed, each with a one-line reason. Then plan only the changes recommended "fix now", mapping

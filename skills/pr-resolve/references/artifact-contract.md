@@ -126,7 +126,27 @@ environment-file contents: keep it in the full diff and check it for secrets lik
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
 
-If the fetched diff or comment snapshot appears to contain a credential, token, or other secret
-value, or contains environment-file contents, do not write that snapshot and do not substitute a
-redacted or partial one. Stop with a blocker that names the file and line or the comment where it
-appears, never the value itself.
+If the fetched diff appears to contain a credential, token, or other secret value, or contains
+environment-file contents, do not write `diff.patch` or `existing-comments.md`, and do not
+substitute a redacted or partial one.
+Stop with a blocker that names the file and line, never the value itself.
+
+Comments are handled one value at a time. When a comment holds a value that looks like a secret and
+intake can isolate it, such as a signed URL in an image or link destination, persist the comment
+with that value replaced by `[omitted: possible secret value]`. For an image or link, omit the
+whole destination. Keep the comment's ID, kind, thread, author, surrounding text, and alt or link
+text. If that alt or link text itself looks like a secret, replace it with the same marker and count
+it in the `Omitted:` line. Judge a value by its shape, such as signature, token,
+or credential query parameters or credentials embedded in a URL, never by its hostname or the tool
+that posted it. Put the marker in place before the value reaches any file, log, artifact, or reply:
+never write the raw comment and edit it afterward, and never repeat the value in a message. Under
+each affected comment, add the line `Omitted: <n> possible secret value(s).` A comment with an
+omission is still a complete record of that comment, not a partial snapshot. Log each affected
+comment's ID and omission count in `decisions.md`, never the value, and name them in the run's
+final message, so the user can decide whether a credential needs rotating.
+
+Check every comment before writing `diff.patch` or `existing-comments.md`. If intake cannot
+isolate the value, such as a comment that pastes environment-file contents or weaves a secret
+through its text, write neither file and stop with a blocker that names the comment, never the
+value.
+Omitting a value never permits storing it anywhere.

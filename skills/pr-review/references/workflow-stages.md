@@ -48,7 +48,8 @@ and plain conversation comments, and persist both as plain files (`diff.patch` a
 Reviewer can tell which concerns are still open. Record each review body (`reviews`) with its
 review ID, author, and state. Fetch every page of `reviews`, `reviewThreads`, and each thread's
 `comments`, by following `pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false,
-before marking any thread.
+before marking any thread. Write each comment under the omission rule in the artifact contract's
+"Data handling" section.
 A fetch failure is an intake failure, never a partial snapshot. The Reviewer has no shell access and
 reads only what is persisted here. Set `currentDiff` and `currentComments` to them. Set stage
 `reviewing`.

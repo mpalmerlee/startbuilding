@@ -16,7 +16,9 @@ defects, regressions, security risks, design concerns, and missing tests the way
 engineer would. Mark a finding `Security: exploitable` when it describes an exploitable security
 issue, and read the repository's `Visibility:` in `request.md`. Drop any finding
 that substantively repeats an existing comment or review thread; keep a finding that adds a
-concrete new failure case or meaningfully sharpens an existing one.
+concrete new failure case or meaningfully sharpens an existing one. A comment with an `Omitted:`
+line lost a possible secret value at intake: judge it by the text that remains, and do not guess
+what the omitted value showed.
 
 Give every finding one severity. The levels answer one question: can the pull request merge while
 this stays open?
