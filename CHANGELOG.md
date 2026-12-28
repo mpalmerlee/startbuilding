@@ -14,6 +14,8 @@ All notable changes to StartBuilding are documented in this file.
   replies to a `review-body` item with a new conversation comment that links the review. Before,
   a finding posted only in a review body, as `pr-review` does for findings with no diff line,
   could go unaddressed (#16).
+  A later run treats a body-only finding as answered when a conversation comment links that
+  review and quotes the finding, so it posts no duplicate reply.
 
 ## 0.11.0 - 2026-12-24
 
