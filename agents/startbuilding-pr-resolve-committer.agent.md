@@ -47,8 +47,8 @@ For every numbered comment in the catalog:
 
 Reply to a review-thread comment with a threaded reply to its root comment ID. Reply to a plain
 conversation comment with a new comment that references the original. A review body has no thread,
-so reply to a `review-body` item with a new conversation comment that names the review and quotes
-the finding. Skip any comment already recorded as replied to in `state.json`.
+so reply to a `review-body` item with a new conversation comment that links the review by its
+URL and quotes the finding. Skip any comment already recorded as replied to in `state.json`.
 
 Write every commit message and reply with no AI attribution.
 Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no

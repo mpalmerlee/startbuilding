@@ -45,10 +45,11 @@ Fetch the pull request diff (`gh pr diff` or `git diff <base>...<head>`) and eve
 on the pull request, including review-thread comments (resolved or not), top-level review bodies,
 and plain conversation comments, and persist both as plain files (`diff.patch` and
 `existing-comments.md`) in the run directory. Record each review body (`gh api graphql`,
-`reviews`) with its review ID, author, and state. Fetch every page of `reviews`, `reviewThreads`,
-and each thread's `comments`, by following `pageInfo.endCursor` (at most 100 per page) until
-`hasNextPage` is false. A fetch failure is an intake failure, never a partial snapshot. The
-Planner has no shell access and reads only what is persisted here. Set stage `cataloging`.
+`reviews`) with its review ID, URL, author, and state. Fetch every page of the conversation
+`comments`, `reviews`, `reviewThreads`, and each thread's `comments`, by following
+`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false. A fetch failure is an
+intake failure, never a partial snapshot. The Planner has no shell access and reads only what is
+persisted here. Set stage `cataloging`.
 
 ## Cataloging
 
@@ -140,7 +141,8 @@ path are committed together), pushes once after all commits land, and replies to
 catalogued comment: no reply for "no action needed" items, a reply naming the commit that
 addressed a "fix now" item, or a reply carrying the plan's recorded reasoning for a "reply-only,
 no change" decision. Review-thread comments get a threaded reply; plain conversation comments get
-a new comment that references the original.
+a new comment that references the original. A `review-body` item gets a new conversation comment
+that links the review URL and quotes the finding.
 
 Persist the exact result to `delivery.md` (or the next suffixed `delivery-2.md` on a repeated
 attempt). The Committer never edits workflow artifacts: the Coordinator adds every comment number

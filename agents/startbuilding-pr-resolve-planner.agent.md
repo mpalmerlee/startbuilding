@@ -21,8 +21,8 @@ or `issue-comment`), root comment or review ID or URL, file and line when it app
 quoted text.
 
 A review body can hold findings that appear nowhere else. Catalog each such finding as its own
-`review-body` item, with the review ID as its root. When a body only restates findings already in
-its review threads, map it to those items instead of adding new ones. Skip empty review bodies,
+`review-body` item, with the review URL as its root. Map each finding a body restates from its
+review threads to that thread item instead of adding a new one. Skip empty review bodies,
 such as the ones GitHub creates for threaded replies.
 
 For each numbered item, assign a category (such as bug, style or nit, question, suggestion, or
