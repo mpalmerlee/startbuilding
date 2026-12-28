@@ -171,7 +171,8 @@ At intake, PR review keeps a committed example or template of an environment fil
 `.env.example`, in the saved diff and checks it for secrets like any other file. A secret value
 or environment-file contents, such as a runtime `.env`, in the diff still stops intake with a
 blocker. In a comment, a value that looks like a secret, such as a signed image URL, is replaced
-with `[omitted: possible secret value]` and the rest of the comment is kept. A comment whose secret
+with `[omitted: possible secret value]` and the rest of the comment is kept. The run names each
+such comment in its final message, so you can rotate a credential if needed. A comment whose secret
 cannot be separated from its text still stops intake.
 
 The PR review workflow is:
@@ -268,7 +269,8 @@ At intake, PR resolve keeps a committed example or template of an environment fi
 `.env.example`, in the saved diff and checks it for secrets like any other file. A secret value
 or environment-file contents, such as a runtime `.env`, in the diff still stops intake with a
 blocker. In a comment, a value that looks like a secret, such as a signed image URL, is replaced
-with `[omitted: possible secret value]` and the rest of the comment is kept. A comment whose secret
+with `[omitted: possible secret value]` and the rest of the comment is kept. The run names each
+such comment in its final message, so you can rotate a credential if needed. A comment whose secret
 cannot be separated from its text still stops intake.
 
 Each run is stored locally under a work ID derived from the pull request number. A later run on

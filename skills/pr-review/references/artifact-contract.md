@@ -120,8 +120,12 @@ or credential query parameters or credentials embedded in a URL, never by its ho
 that posted it. Put the marker in place before the value reaches any file, log, artifact, or reply:
 never write the raw comment and edit it afterward, and never repeat the value in a message. Under
 each affected comment, add the line `Omitted: <n> possible secret value(s).` A comment with an
-omission is still a complete record of that comment, not a partial snapshot.
+omission is still a complete record of that comment, not a partial snapshot. Log each affected
+comment's ID and omission count in `decisions.md`, never the value, and name them in the run's
+final message, so the user can decide whether a credential needs rotating.
 
-If intake cannot isolate the value, such as a comment that pastes environment-file contents or
-weaves a secret through its text, stop with a blocker that names the comment, never the value.
+Check every comment before writing `diff.patch` or `existing-comments.md`. If intake cannot
+isolate the value, such as a comment that pastes environment-file contents or weaves a secret
+through its text, write neither file and stop with a blocker that names the comment, never the
+value.
 Omitting a value never permits storing it anywhere.
