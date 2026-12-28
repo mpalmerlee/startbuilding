@@ -46,10 +46,10 @@ and plain conversation comments, and persist both as plain files (`diff.patch` a
 `existing-comments.md`) in the run directory. Mark each review thread in `existing-comments.md` as
 `resolved` or `unresolved`, from its `isResolved` field (`gh api graphql`, `reviewThreads`), so the
 Reviewer can tell which concerns are still open. Record each review body (`reviews`) with its
-review ID, author, and state. Fetch every page of `reviews`, `reviewThreads`, and each thread's
-`comments`, by following `pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false,
-before marking any thread. Write each comment under the omission rule in the artifact contract's
-"Data handling" section.
+review ID, author, and state. Fetch every page of conversation `comments`, `reviews`,
+`reviewThreads`, and each thread's `comments`, by following `pageInfo.endCursor` (at most 100 per
+page) until `hasNextPage` is false, before marking any thread. Write each comment under the
+omission rule in the artifact contract's "Data handling" section.
 A fetch failure is an intake failure, never a partial snapshot. The Reviewer has no shell access and
 reads only what is persisted here. Set `currentDiff` and `currentComments` to them. Set stage
 `reviewing`.

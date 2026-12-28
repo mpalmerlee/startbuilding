@@ -2,6 +2,15 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.11.3 - 2026-12-28
+
+### Fixed
+
+- `pr-review` intake now follows `pageInfo.endCursor` for conversation `comments`, as it already
+  did for `reviews`, `reviewThreads`, and each thread's `comments`. Before, a pull request with
+  more than 100 conversation comments gave the Reviewer a cut-short snapshot with no error, so it
+  could repeat a concern already raised or miss one still open (#22).
+
 ## 0.11.2 - 2026-12-28
 
 ### Fixed

@@ -294,6 +294,7 @@ the output must be identical.
 | `pr-resolve`: a conversation comment links a review and quotes a body-only finding to press it, naming no commit or reason | Not treated as an answer; the finding and the comment stay open and get a recommendation |
 | `pr-resolve`: empty review bodies, such as those GitHub creates for threaded replies | Ignored; no catalog item |
 | `pr-resolve`: more than 100 conversation comments, reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
+| `pr-review`: more than 100 conversation comments, reviews, review threads, or comments in one thread | Intake follows `pageInfo.endCursor` until `hasNextPage` is false; a fetch failure stops intake |
 | No plan approval | `pr-resolve` Implementer refuses without edits |
 | `pr-resolve` Implementer report ends with anything other than `Status: ready for delivery` or `Status: blocked`, or has no status | Stops at `implementation_blocked` and reports a malformed result; no Committer runs |
 | `--manual`: explicit plan approval | Implements only the "fix now" items from the approved plan |
