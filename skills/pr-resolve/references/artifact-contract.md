@@ -11,8 +11,8 @@ suggest adding it.
 - `request.md`: the pull request identity, URL, branch names, head SHA at intake, and each
   reviewer's latest review state.
 - `diff.patch`: the pull request diff fetched at intake, exactly as the Planner reads it.
-- `existing-comments.md`: the existing-comment snapshot fetched at intake, exactly as the Planner
-  reads it.
+- `existing-comments.md`: the existing-comment snapshot fetched at intake, including top-level
+  review bodies, exactly as the Planner reads it.
 - `plan.md`: exact initial Planner output, including the comment catalog.
 - `implementation.md`: exact initial Implementer output.
 - `delivery.md`: exact Committer result.

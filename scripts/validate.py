@@ -306,7 +306,7 @@ GRAPHS = {
                 "config.json",
                 "StartBuilding output carries no AI attribution",
             ),
-            "pr-resolve-planner": ("Status: awaiting approval", "## Escalation"),
+            "pr-resolve-planner": ("Status: awaiting approval", "## Escalation", "`review-body`"),
             "pr-resolve-implementer": (
                 "planApproval.artifact",
                 "## Escalation",
@@ -318,6 +318,7 @@ GRAPHS = {
                 "gh auth status",
                 "git add -A",
                 "Status: delivered",
+                "`review-body`",
                 PR_RESOLVE_IMPLEMENTATION_STATUS,
             ),
         },

@@ -42,10 +42,14 @@ without stopping when every escalation rule is clear. Manual mode stops at both.
 Record the pull request identity, URL, base and head branch names, and head SHA in `request.md`,
 and each reviewer's latest review state.
 Fetch the pull request diff (`gh pr diff` or `git diff <base>...<head>`) and every existing comment
-on the pull request, including review-thread comments (resolved or not) and plain conversation
-comments, and persist both as plain files (`diff.patch` and `existing-comments.md`) in the run
-directory. The Planner has no shell access and reads only what is persisted here. Set stage
-`cataloging`.
+on the pull request, including review-thread comments (resolved or not), top-level review bodies,
+and plain conversation comments, and persist both as plain files (`diff.patch` and
+`existing-comments.md`) in the run directory. Record each review body (`gh api graphql`,
+`reviews`) with its review ID, URL, author, and state. Fetch every page of the conversation
+`comments`, `reviews`, `reviewThreads`, and each thread's `comments`, by following
+`pageInfo.endCursor` (at most 100 per page) until `hasNextPage` is false. A fetch failure is an
+intake failure, never a partial snapshot. The Planner has no shell access and reads only what is
+persisted here. Set stage `cataloging`.
 
 ## Cataloging
 
@@ -54,13 +58,14 @@ Invoke the native Planner with the persisted diff, the persisted existing-commen
 tests. The Planner has no tool access beyond reading files: it
 cannot edit, execute, or fetch anything itself.
 
-The Planner assigns a stable number to each comment or review thread, records its kind
-(`review-thread` or `issue-comment`), root comment ID or URL, file and line when it applies, author,
-and quoted text; assigns a category and a recommendation (fix now, reply-only with no change, or no
-action needed, each with a one-line reason) to each numbered item; and produces one implementation
-plan covering only the items recommended "fix now", mapping every planned change back to the
-comment numbers it addresses. The plan puts every change in one commit group by default, and uses
-more groups only when no path appears in two of them. Each group lists its paths.
+The Planner assigns a stable number to each comment, review thread, or finding in a review body,
+records its kind (`review-thread`, `review-body`, or `issue-comment`), root comment or review ID
+or URL, file and line when it applies, author, and quoted text; assigns a category and a
+recommendation (fix now, reply-only with no change, or no action needed, each with a one-line
+reason) to each numbered item; and produces one implementation plan covering only the items
+recommended "fix now", mapping every planned change back to the comment numbers it addresses.
+The plan puts every change in one commit group by default, and uses more groups only when no path
+appears in two of them. Each group lists its paths.
 
 Persist the exact result to the next plan artifact, set `currentPlan`, clear `planApproval`, and
 set stage `plan_review`.
@@ -136,7 +141,8 @@ path are committed together), pushes once after all commits land, and replies to
 catalogued comment: no reply for "no action needed" items, a reply naming the commit that
 addressed a "fix now" item, or a reply carrying the plan's recorded reasoning for a "reply-only,
 no change" decision. Review-thread comments get a threaded reply; plain conversation comments get
-a new comment that references the original.
+a new comment that references the original. A `review-body` item gets a new conversation comment
+that links the review URL and quotes the finding.
 
 Persist the exact result to `delivery.md` (or the next suffixed `delivery-2.md` on a repeated
 attempt). The Committer never edits workflow artifacts: the Coordinator adds every comment number

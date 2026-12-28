@@ -2,6 +2,22 @@
 
 All notable changes to StartBuilding are documented in this file.
 
+## 0.11.1 - 2026-12-28
+
+### Fixed
+
+- `pr-resolve` intake now fetches top-level review bodies with their review ID, URL, author, and
+  state, and follows `pageInfo.endCursor` for conversation `comments`, `reviews`,
+  `reviewThreads`, and each thread's `comments`.
+  The Planner catalogs each finding found only in a review body as a `review-body` item, maps a
+  body that restates threaded findings to those items, and skips empty bodies. The Committer
+  replies to a `review-body` item with a new conversation comment that links the review. Before,
+  a finding posted only in a review body, as `pr-review` does for findings with no diff line,
+  could go unaddressed (#16).
+  A later run treats a body-only finding as answered when a conversation comment links that
+  review, quotes the finding, and names the fixing commit or the reason for no change, so it posts
+  no duplicate reply. A comment that quotes the finding to press it again stays open.
+
 ## 0.11.0 - 2026-12-24
 
 ### Changed
