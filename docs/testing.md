@@ -15,7 +15,8 @@ dual-vocabulary tool restrictions, coordinator allowlists, each skill's speciali
 explicit-invocation guard (every skill sets `user-invocable: true` and
 `disable-model-invocation: true`, and every skill and Coordinator description says
 `Use only when the user explicitly invokes /startbuilding:<skill>`), stale identifiers, ASCII text,
-trailing whitespace, and executable permissions. It checks the exact `Status:` and `Verdict:` lines
+trailing whitespace, Markdown prose lines of at most 100 columns (with a built-in negative
+self-check), and executable permissions. It checks the exact `Status:` and `Verdict:` lines
 that Coordinators read: each role's final status lines, and that the `deliver` and `pr-resolve`
 workflow stages name the same status lines their Implementer ends with (a presence check; the
 Implementer ending list has a built-in negative self-check). It also checks that the three
@@ -28,9 +29,10 @@ that tree holds transient, gitignored workflow evidence rather than shipped plug
 
 ## Prevent customization collisions
 
-Personal and project agents or skills take precedence over plugin components. Before testing, inspect
-`~/.copilot/agents/`, `~/.copilot/skills/`, `~/.claude/agents/`, and project customization folders.
-Temporarily remove or rename earlier proof-of-concept copies whose IDs could shadow StartBuilding.
+Personal and project agents or skills take precedence over plugin components. Before testing,
+inspect `~/.copilot/agents/`, `~/.copilot/skills/`, `~/.claude/agents/`, and project customization
+folders. Temporarily remove or rename earlier proof-of-concept copies whose IDs could shadow
+StartBuilding.
 
 In every client, confirm the loaded component source points to this plugin rather than a personal or
 project file.
@@ -408,8 +410,8 @@ the output must be identical.
 | `owner/name` differs from local checkout | Override file not read; recorded in `request.md` |
 | Every report row | Has at least one bold tag |
 
-Inspect Git status, the staged diff, commit contents, remote branch, pull-request body, and run state
-after each applicable scenario.
+Inspect Git status, the staged diff, commit contents, remote branch, pull-request body, and run
+state after each applicable scenario.
 
 ## Clean-install release test
 

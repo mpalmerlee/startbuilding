@@ -32,6 +32,9 @@ Code. Keep changes portable across all three clients.
 - Do not add hooks, MCP/LSP servers, compiled extension code, or runtime services without an
   approved architecture change and cross-client security review.
 - Use ASCII text, repository-relative paths, and concise comments.
+- Wrap Markdown prose at 100 columns. When an edit lengthens a line, rewrap the whole paragraph
+  rather than leaving one long line. Frontmatter, fenced code, table rows, and a line that is only
+  one long inline code span are exempt. `./scripts/validate.sh` enforces this.
 - Never commit `.startbuilding/runs/`, credentials, environment files, or generated secrets.
 
 ## Validation

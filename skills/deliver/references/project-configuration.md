@@ -27,8 +27,8 @@ its branch prefix, and its default mode.
   to `[]`. It is never pre-filled. A planned or changed path that matches stops an autonomous run.
 - `branchPrefix` must be a nonempty Git-safe prefix ending in `/`.
 
-`protectedPaths` and `criticalPaths` are separate: a protected path is never staged, while a critical
-path stops the run for a human.
+`protectedPaths` and `criticalPaths` are separate: a protected path is never staged, while a
+critical path stops the run for a human.
 
 Unknown fields must be preserved and ignored. Invalid JSON or an invalid known field blocks
 mutation until the repository owner fixes the configuration.

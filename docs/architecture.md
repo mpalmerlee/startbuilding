@@ -109,8 +109,8 @@ research question depends on lives outside the repository. The Researcher fetche
 and cites them; the Skeptic verifies those citations instead of trusting them. Copilot supplies
 `fetch` but no built-in web search, so that host retrieves URLs without the search step. The Merger
 stays local and reasons only over the persisted findings and critique. The Research Coordinator's
-`Agent` allowlist names only the research specialists, keeping the two graphs isolated. Both skills share
-the same manifests, static validator, and `.startbuilding/runs/` artifact conventions.
+`Agent` allowlist names only the research specialists, keeping the two graphs isolated. Both skills
+share the same manifests, static validator, and `.startbuilding/runs/` artifact conventions.
 
 ## PR review components
 

@@ -61,8 +61,8 @@ not traverse outside the repository.
 `mode.rules` lists the rule IDs that have fired; after a plan-stage answer it lists the rules the
 user answered. A state with no `mode` field is a legacy run and resumes as manual.
 
-`preexistingPaths` lists the `git status` paths (minus `.startbuilding/runs/`) recorded just before the
-Implementer runs.
+`preexistingPaths` lists the `git status` paths (minus `.startbuilding/runs/`) recorded just before
+the Implementer runs.
 
 ## Plan approval
 
