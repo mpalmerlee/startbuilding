@@ -8,15 +8,17 @@ All notable changes to StartBuilding are documented in this file.
 
 - `deliver` intake no longer stops when an issue or the request holds a value that looks like a
   secret and can be isolated, such as a signed image URL in a ticket. As `pr-resolve` and
-  `pr-review` have done since 0.11.2, it replaces the value with
-  `[omitted: possible secret value]`, keeps the rest of the text, and names the omission in
-  `decisions.md` and the final message. The Planner fires rule 1 only when the work depends on the
-  omitted material, and the Committer leaves omissions out of the pull request body. A secret that
-  cannot be isolated still stops intake.
+  `pr-review` have done since 0.11.2, it replaces the value with `[omitted: possible secret value]`,
+  keeps the rest of the text, and names the omission in `decisions.md` and the final message. The
+  Planner fires rule 1 only when the work depends on the omitted material, and the Committer leaves
+  omissions out of the commit message and the pull request title and body. A secret that cannot be
+  isolated still stops intake.
 - `research` applies the same rule to its request and to specialist results. Before, it had no rule
-  for text that held such a value.
+  for text that held such a value. The Skeptic and Merger treat an omitted value as unavailable, not
+  as a bad source.
 - `repo-pr-status` now replaces only the secret-looking value when it can be isolated, not the whole
-  body, so a signed image URL no longer hides a "superseded by" mention.
+  body, so a signed image URL no longer hides a "superseded by" mention. The report lists affected
+  pull requests under `## Data gaps`.
 
 ## 0.11.3 - 2026-12-28
 
