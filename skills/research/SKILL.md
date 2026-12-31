@@ -82,5 +82,8 @@ When choosing:
 - Write the run artifacts that the artifact contract requires, and only under
   `.startbuilding/runs/<work-id>/`. They are local working state: never stage, commit, or push them.
 - Never persist or stage credentials, tokens, environment-file contents, or secret values.
+- A secret-looking value in the request or a specialist result, such as a signed URL, is replaced
+  with an omission marker when the Coordinator can isolate it, and the run continues. One that it
+  cannot isolate still stops the run.
 - If native tool restrictions or required artifacts are unavailable, stop with a concrete blocker
   instead of weakening the workflow.

@@ -54,3 +54,22 @@ next transition.
 Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
+
+The request, any ticket text it includes, and specialist results are handled one value at a time.
+When the text holds a value that looks like a secret and the Coordinator can isolate it, such as a
+signed URL in an image, link, or citation, persist the text with that value replaced by
+`[omitted: possible secret value]`. For an image or link, omit the whole destination. Keep the
+surrounding text and the alt or link text. If that alt or link text itself looks like a secret,
+replace it with the same marker and count it in the `Omitted:` line. Judge a value by its shape,
+such as signature, token, or credential query parameters or credentials embedded in a URL, never by
+its hostname or the tool that posted it. Put the marker in place before the value reaches any file,
+log, artifact, or agent message: never write the raw text and edit it afterward, and never repeat
+the value. At the end of `request.md`, or directly above a specialist result's closing `Status:`
+line, add the line `Omitted: <n> possible secret value(s).` These are the only changes allowed to a
+specialist's exact output. Name each affected artifact and its omission count in the message that
+presents the recommendation, never the value, so the user can decide whether a credential needs
+rotating.
+
+If the Coordinator cannot isolate the value, such as text that pastes environment-file contents or
+weaves a secret through its sentences, do not write that text. Stop with a blocker that names the
+location, never the value. Omitting a value never permits storing it anywhere.

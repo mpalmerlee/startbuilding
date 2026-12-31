@@ -25,7 +25,9 @@ Update `state.json` only after the corresponding artifact has been written succe
 
 ## Intake
 
-Record the research question, scope, and any constraints in `request.md`. Set stage `researching`.
+Record the research question, scope, and any constraints in `request.md`, under the omission rule in
+the artifact contract's "Data handling" section. The same rule applies to every specialist result
+persisted below. Set stage `researching`.
 
 ## Researching
 

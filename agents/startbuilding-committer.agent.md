@@ -36,7 +36,8 @@ branch, create it as a draft with `gh pr create --draft`. Leave out `--draft` on
 delivery request explicitly asks for a ready-for-review pull request. Derive the title and body
 from the approved plan, implementation report, review, and verification, and use them only for
 `gh pr create`. On a new pull request, add a short `## Decisions` section summarizing `decisions.md`
-in the run directory when it exists, in your own words, one line per decision. Never copy text
+in the run directory when it exists, in your own words, one line per decision. Leave out entries
+about omitted secret values, which would point readers to a possible credential. Never copy text
 taken from `issue.md`, PR comments, or config files, and never include secret values. Also add a
 `## Check visually` section from the review's `## Check visually` when it exists. In autonomous
 mode, never omit `--draft`. When an open pull request already exists, the push updates it; do not
