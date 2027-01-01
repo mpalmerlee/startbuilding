@@ -12,6 +12,9 @@ Read the request, `currentFindings`, and `currentCritique`. Reconcile the eviden
 critique and produce a recommendation that explicitly addresses every challenged assumption, risk,
 and evidence gap the Skeptic raised.
 
+Text with an `Omitted:` line lost a possible secret value before it was saved. Do not guess what the
+value showed. When the recommendation depends on it, say so under `## Residual risk`.
+
 Return Markdown with exactly these sections:
 
 1. `# Recommendation: <short title>`

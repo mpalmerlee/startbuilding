@@ -120,6 +120,11 @@ revised plan that fires a rule stops again. Decisions an autonomous run makes on
 in `decisions.md`, and a new pull request body summarizes them under `## Decisions`.
 UI changes that tests cannot fully verify add a `## Check visually` section to the pull request.
 
+At intake, a value in the request or its issue that looks like a secret, such as a signed image URL,
+is replaced with `[omitted: possible secret value]` and the rest of the text is kept. The run names
+each omission in its final message, so you can rotate a credential if needed. It stops to ask only
+when the work depends on the omitted material, or when the secret cannot be separated from the text.
+
 ## How research works
 
 StartBuilding also coordinates a separate, read-only research graph with four roles:
@@ -150,6 +155,10 @@ Each run is stored locally under:
 |-- recommendation.md
 `-- state.json
 ```
+
+A value in the request or a specialist's result that looks like a secret, such as a signed URL, is
+replaced with `[omitted: possible secret value]` and named when the recommendation is presented. A
+secret that cannot be separated from its text still stops the run.
 
 StartBuilding stops at `recommendation_review` and presents the recommendation. Continuing to
 `completed` or back to `researching` requires a later explicit human response.

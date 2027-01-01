@@ -92,6 +92,11 @@ fields untrusted in the snapshot. Never store credentials, tokens, environment-f
 secret values, or unrelated chat text. Do not copy command output wholesale when a concise result
 is sufficient. Run state is local and transient by default.
 
-If a collected body appears to contain a credential, token, or other secret value, replace that
-body with `[omitted: possible secret value]` and list the affected pull request in the report. Never
-write the value itself.
+If a collected body appears to contain a credential, token, or other secret value that can be
+isolated, such as a signed URL in an image or link destination, replace the whole value with
+`[omitted: possible secret value]` and keep the rest of the body. If the value cannot be isolated,
+replace the whole body with the marker. Judge a value by its shape, never by its hostname, and
+replace it before truncating the body. The Analyst lists each pull request whose snapshot text holds
+the marker under `## Data gaps`. If the 500-character cut falls inside a marker, drop the whole
+marker. A marker removed by truncation needs no listing. Never write the value itself, and never
+stop collection because of it.

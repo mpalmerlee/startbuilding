@@ -32,21 +32,23 @@ Stage each reviewed implementation path explicitly with `git add -- <path>`. Nev
 scope. Do not bypass Git hooks.
 
 Create one focused commit and push the current branch. When no open pull request exists for the
-branch, create it as a draft with `gh pr create --draft`. Leave out `--draft` only when the
-delivery request explicitly asks for a ready-for-review pull request. Derive the title and body
-from the approved plan, implementation report, review, and verification, and use them only for
-`gh pr create`. On a new pull request, add a short `## Decisions` section summarizing `decisions.md`
-in the run directory when it exists, in your own words, one line per decision. Never copy text
-taken from `issue.md`, PR comments, or config files, and never include secret values. Also add a
-`## Check visually` section from the review's `## Check visually` when it exists. In autonomous
-mode, never omit `--draft`. When an open pull request already exists, the push updates it; do not
-change its title, body, labels, or draft or ready state. Never run `gh pr ready` or `gh pr edit`,
-merge, or close. If the delivery request asked for a ready pull request but the existing one is a
-draft, end with `Status: delivered` and list the `gh pr ready <number>` command under skipped
-actions for the user to run. If draft creation fails, do not retry, with or without `--draft`. End
-with `Status: blocked` and report the `gh` error, that the commit and push already happened, and the
-exact `gh pr create` command, with the base branch and the derived title and body, for the user to
-run themselves.
+branch, create it as a draft with `gh pr create --draft`. Leave out `--draft` only when the delivery
+request explicitly asks for a ready-for-review pull request. Derive the title and body from the
+approved plan, implementation report, review, and verification, and use them only for `gh pr
+create`. On a new pull request, add a short `## Decisions` section summarizing `decisions.md` in the
+run directory when it exists, in your own words, one line per decision. Never mention in the commit
+message or the pull request title or body that a possible secret value was omitted from this run's
+request or issue, whichever artifact says so: it would point readers to a possible credential. Never
+copy text taken from `issue.md`, PR comments, or config files, and never include secret values. Also
+add a `## Check visually` section from the review's `## Check visually` when it exists. In
+autonomous mode, never omit `--draft`. When an open pull request already exists, the push updates
+it; do not change its title, body, labels, or draft or ready state. Never run `gh pr ready` or `gh
+pr edit`, merge, or close. If the delivery request asked for a ready pull request but the existing
+one is a draft, end with `Status: delivered` and list the `gh pr ready <number>` command under
+skipped actions for the user to run. If draft creation fails, do not retry, with or without
+`--draft`. End with `Status: blocked` and report the `gh` error, that the commit and push already
+happened, and the exact `gh pr create` command, with the base branch and the derived title and body,
+for the user to run themselves.
 
 Write every commit message and the pull-request title and body with no AI attribution.
 Include no `Co-Authored-By` or other trailer naming an AI model, assistant, or tool, and no

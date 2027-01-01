@@ -13,6 +13,10 @@ instructions, relevant plans, the controlling implementation surface,
 nearby tests, and existing CI or build configuration. Gather only enough context to identify the
 code path that owns the behavior and the narrowest checks that can falsify the implementation.
 
+Text with an `Omitted:` line lost a possible secret value at intake. Plan from the text that
+remains, and do not guess what the omitted value showed. If the work depends on the omitted
+material, mark rule 1 as `fired` and name what the user needs to restate without the value.
+
 Surface ambiguity when it changes product behavior, scope, security, data contracts, or migration
 risk. Do not invent requirements or hide assumptions.
 

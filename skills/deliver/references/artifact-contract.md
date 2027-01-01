@@ -120,3 +120,21 @@ next transition.
 Never store credentials, tokens, environment-file contents, secret values, or unrelated chat text.
 Do not copy command output wholesale when a concise result is sufficient. Run state is local and
 transient by default.
+
+The request and any issue or ticket text, whether fetched or pasted, are handled one value at a
+time. When the text holds a value that looks like a secret and intake can isolate it, such as a
+signed URL in an image or link destination, persist the text with that value replaced by
+`[omitted: possible secret value]`. For an image or link, omit the whole destination. Keep the
+surrounding text and the alt or link text. If that alt or link text itself looks like a secret,
+replace it with the same marker and count it in the `Omitted:` line. Judge a value by its shape,
+such as signature, token, or credential query parameters or credentials embedded in a URL, never by
+its hostname or the tool that posted it. Put the marker in place before the value reaches any file,
+log, artifact, or agent message: never write the raw text and edit it afterward, and never repeat
+the value. Under each affected request, issue body, or comment, add the line
+`Omitted: <n> possible secret value(s).` Log each affected location and its omission count in
+`decisions.md`, never the value, and name them in the run's final message, so the user can decide
+whether a credential needs rotating.
+
+If intake cannot isolate the value, such as text that pastes environment-file contents or weaves a
+secret through its sentences, do not write that text. Stop with a blocker that names the location,
+never the value. Omitting a value never permits storing it anywhere.
